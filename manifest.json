@@ -3,9 +3,21 @@
     "name": "Just One",
     "icons": [
         {
-            "src": "icons/180x180.png",
+            "src": "icons/app-icon.svg",
+            "type": "image/svg+xml",
+            "sizes": "any",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icons/192x192.png",
             "type": "image/png",
-            "sizes": "180x180"
+            "sizes": "192x192"
+        },
+        {
+            "src": "icons/512x512.png",
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "any maskable"
         }
     ],
     "start_url": "./",

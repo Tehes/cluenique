@@ -13,6 +13,8 @@ It is binding. When in doubt, choose the most conservative option and change les
 - **Vanilla first**\
   Plain HTML, CSS, and JavaScript. No frameworks.
 
+- Prefer native browser functionality over custom implementations.
+
 - **Pragmatic over clever**\
   No academic abstractions. No overengineering.
 
@@ -265,10 +267,8 @@ Accessibility should be **pragmatic, not performative**.
 
 - Do not modify SW logic unless explicitly requested.
 - Preserve the project's Service Worker and auto-reload settings unless explicitly asked to change them.
-  Just One keeps both `USE_SERVICE_WORKER` and `AUTO_RELOAD_ON_SW_UPDATE` set to `true` in `js/app.js`.
-- Keep `js/service-worker-manager.js` byte-identical to the shared Starting Template manager.
-  Put configuration and app-specific update handling in the application's entry point and
-  project-specific caching in `service-worker.js`.
+- Keep the Service Worker manager project-independent. Put configuration and app-specific update
+  handling in the application's entry point and project-specific caching in `service-worker.js`.
 - Use a stable `service-worker.js` URL with `updateViaCache: "none"`. Define the version only in
   `service-worker.js` as `const VERSION = "YYYY-MM-DD-vN";`. Start at `v1` each day and increment
   `N` for each additional relevant commit that day. Never put a version in the registration URL.
@@ -381,6 +381,18 @@ When making changes, always provide:
 - Do not hotlink external images or SVGs.
 - SVGs may be used inline or via `<img>`, following existing project patterns.
 - Do not introduce build-time asset processing or optimization steps.
+
+### Favicon and App Icon Design
+
+- Keep the template placeholders transparent. When creating project artwork, design the favicon
+  and app icon separately. They may share a symbol, but adapt its proportions and spacing to each use.
+- **Browser favicon** — Make `favicon.svg` recognizable in small browser tabs. Use a simple
+  silhouette, fill most of the available space, and check contrast against light and dark tabs.
+  Remove fine details that disappear at tab size. Derive any favicon fallback from this artwork.
+- **App icon** — Design `app-icon.svg` for home screens and launchers. Extend an opaque background
+  to all four edges. Keep essential details inside a centered circle with a diameter of 80% of
+  the icon width so different system masks can crop the edges safely. Export both app PNGs from
+  this SVG at the sizes listed in the [README](README.md#favicons-and-app-icons).
 
 ---
 
