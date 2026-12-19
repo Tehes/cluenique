@@ -290,6 +290,10 @@ Help Dialog
     line-height: 1.3;
 }
 
+dialog:focus {
+    outline: none;
+}
+
 #helpDialog::backdrop {
     background-color: hsl(0, 0%, 0%, 0.4);
 }
