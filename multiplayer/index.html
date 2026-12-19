@@ -15,8 +15,8 @@
 <body>
     <main>
         <header>
-            <h1></h1>
-            <button id="help">
+            <h1>Clue<span>nique</span></h1>
+            <button id="help" hidden>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.1"/>
@@ -25,7 +25,9 @@
             </button>
         </header>
         <article>
-            <section id="home">
+            <p id="loading">Cluenique wird geladen … <a href="">Erneut laden</a></p>
+            <noscript>Bitte aktiviere JavaScript, um mitzuspielen.</noscript>
+            <section id="home" hidden>
                 <div class="fan">
                     <span>Sand</span><span>Sand</span><span>Welle</span>
                 </div>
@@ -33,7 +35,7 @@
                 <p>3 bis 8 Personen · Alle mit eigenem Handy</p>
                 <form id="enter">
                     <label>Dein Name<input id="name" required maxlength="18" autocomplete="nickname" placeholder="Name eingeben"></label>
-                    <label id="codeField" hidden>Spielcode<input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 Ziffern" autocomplete="off"></label>
+                    <label id="codeField" hidden>Spielcode<input id="code" inputmode="numeric" pattern="[0-9]{6}" placeholder="6 Ziffern" autocomplete="off"></label>
                     <button class="primary" id="submitRoom">Spiel erstellen</button>
                     <button type="button" class="secondary" id="mode">Spiel beitreten</button>
                 </form>
@@ -44,7 +46,7 @@
                 <section id="lobby" hidden>
                     <h2>Spielcode</h2>
                     <strong id="digits"></strong>
-                    <canvas id="qr"></canvas>
+                    <canvas id="qr" hidden></canvas>
                     <button class="secondary" id="share">Link teilen</button>
                     <ul id="seats"></ul>
                     <p id="waiting"></p>
@@ -111,6 +113,6 @@
         <li><span class="avatar"></span><b></b><small></small><button title="Entfernen" hidden>×</button></li>
     </template>
     <div id="message" hidden></div>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=2"></script>
 </body>
 </html>

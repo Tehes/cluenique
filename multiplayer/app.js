@@ -1,5 +1,3 @@
-import { drawCode } from "./qr.js";
-
 const endpoint = "wss://cluenique.tino-sabetta.workers.dev";
 const sessionKey = "multiplayer.seat";
 const lastKey = "just-one.multiplayer.last";
@@ -177,6 +175,21 @@ function invitation() {
     return new URL(`./?code=${state.code}`, location.href).href;
 }
 
+// A failed QR download must not block joining or starting a room.
+async function showInvitation() {
+    const url = invitation();
+    ui.qr.hidden = true;
+    try {
+        const { drawCode } = await import("./qr.js");
+        if (state?.phase === "lobby" && invitation() === url) {
+            drawCode(ui.qr, url);
+            ui.qr.hidden = false;
+        }
+    } catch (error) {
+        console.warn("Could not display invitation QR code", error);
+    }
+}
+
 async function share() {
     const url = invitation();
     try {
@@ -228,8 +241,8 @@ function render(next) {
     claim.hidden = !offline.some((p) => p.id === state.host);
     if (lobby) {
         if (changed) {
-            drawCode(ui.qr, invitation());
             ui.digits.textContent = state.code.slice(0, 3) + " " + state.code.slice(3);
+            showInvitation();
         }
         renderTeam(ui.seats);
         ui.start.hidden = state.host !== state.me;
@@ -383,17 +396,18 @@ function handleAction(event) {
 }
 
 function init() {
-    const title = document.querySelector("h1");
-    const accent = document.createElement("span");
-    accent.textContent = document.title.slice(4);
-    title.append(document.title.slice(0, 4), accent);
     ui.help.onclick = () => ui.helpDialog.showModal();
     ui.team.onclick = () => ui.teamDialog.showModal();
     ui.mode.onclick = () => {
         setMode(ui.codeField.hidden);
         if (ui.codeField.hidden) {
             history.replaceState(null, "", location.pathname);
+        } else {
+            ui.code.focus();
         }
+    };
+    ui.code.oninput = () => {
+        ui.code.value = ui.code.value.replace(/\s/g, "");
     };
     ui.share.onclick = share;
     ui.resume.onclick = () => {
@@ -445,6 +459,8 @@ function init() {
 
     const code = new URL(location.href).searchParams.get("code");
     const saved = readSeat(sessionKey);
+    ui.loading?.remove();
+    ui.help.hidden = false;
     home("");
     if (/^\d{6}$/.test(code)) {
         ui.code.value = code;

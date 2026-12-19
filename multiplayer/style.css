@@ -107,6 +107,8 @@ button {
     min-height: 44px;
     justify-content: center;
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 button:disabled {
