@@ -1,7 +1,7 @@
 {
-    "short_name": "Just One",
-    "name": "Just One",
-    "description": "Die App ersetzt die Spielkarten von Just One und zeigt euch pro Runde fünf zufällig ausgewählte Wörter auf einem gemeinsamen Gerät.",
+    "short_name": "Cluenique",
+    "name": "Cluenique",
+    "description": "Das Spiel der einzigartigen Hinweise für 3 bis 8 Personen.",
     "icons": [
         {
             "src": "icons/app-icon.svg",

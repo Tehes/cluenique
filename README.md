@@ -1,26 +1,18 @@
-# Just One
+# Cluenique
 
-Just One is a quick, no-setup web helper for the cooperative word game. It replaces the physical
-card deck with five randomized words per round, so you can play with a single shared device at the
-table. The UI and word list are in German.
+Cluenique is a cooperative word game with a German interface and word list.
+Open [Cluenique](https://tehes.github.io/just-one/) to choose how to play.
 
-## What it does
+## Multiplayer
 
-- Shuffles a curated word list and shows five words per card.
-- Provides a short rolling animation to hide the next word from the guesser.
-- Includes an in-app rules overlay (German).
+Enter your name and create a room for 3 to 8 players. Others join on their own devices
+using a link, QR code or six-digit code. The app handles turns, clues and scoring.
+See [the backend guide](api/README.md) for deployment and testing.
 
-## What it does not do
+## Cards only
 
-- No scoring, hint validation, or duplicate detection.
-- No multiplayer or networked features.
-
-## Usage
-
-Open `https://tehes.github.io/just-one/` on a shared device.
-To play offline later, let the game load fully, then reload it once while still online.
-
-## How to use it at the table
+Choose “Nur Spielkarten anzeigen” or open [the cards](https://tehes.github.io/just-one/cards/)
+on one shared device. No name or room is required. Tap the Cluenique logo to return home.
 
 - Play with a group (one guesser, at least two hint-givers).
 - Use one shared device and pass it to the guesser each round.
