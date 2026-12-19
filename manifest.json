@@ -1,6 +1,7 @@
 {
     "short_name": "Just One",
     "name": "Just One",
+    "description": "Die App ersetzt die Spielkarten von Just One und zeigt euch pro Runde fünf zufällig ausgewählte Wörter auf einem gemeinsamen Gerät.",
     "icons": [
         {
             "src": "icons/app-icon.svg",
@@ -21,7 +22,7 @@
         }
     ],
     "start_url": "./",
-    "background_color": "#eee",
+    "background_color": "#f2f2f2",
     "display": "standalone",
-    "theme_color": "#eee"
+    "theme_color": "#f2f2f2"
 }
