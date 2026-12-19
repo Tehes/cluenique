@@ -7,8 +7,8 @@
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="Just One">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black">
-	<meta name="theme-color" content="hsl(0, 0%, 95%)" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="hsl(0, 0%, 20%)" media="(prefers-color-scheme: dark)">
+	<meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#181c27" media="(prefers-color-scheme: dark)">
 
 	<title>Just One</title>
 
@@ -40,7 +40,17 @@
 
 <body>
 	<main>
-		<h1>Just One</h1>
+		<header>
+			<h1>Just <span>One</span></h1>
+			<button id="help">
+				<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					stroke-width="2.1" stroke-linecap="round">
+					<circle cx="12" cy="12" r="10" />
+					<path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.1" />
+				</svg>
+				Hilfe
+			</button>
+		</header>
 		<ol>
 			<li>
 				<div><span>&nbsp;</span><span></span></div>
@@ -58,9 +68,17 @@
 				<div><span>&nbsp;</span><span></span></div>
 			</li>
 		</ol>
-		<nav>
-			<button id="help">Hilfe</button><button id="newCard">Neue Karte</button>
-		</nav>
+		<button id="newCard">
+			<svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+				stroke-width="2.3" stroke-linecap="round">
+				<rect x="4" y="5" width="16" height="21" rx="3" transform="rotate(-13 14 16)" />
+				<g transform="rotate(12 20 17)">
+					<rect x="12" y="6" width="16" height="21" rx="3" fill="var(--button-bg)" />
+					<path d="M16 17h8m-4-4v8" />
+				</g>
+			</svg>
+			Neue Karte
+		</button>
 		<footer>
 			made by Tehes
 			<a href="https://github.com/Tehes" target="_blank" rel="noopener">
@@ -71,64 +89,66 @@
 			</a>
 		</footer>
 	</main>
-	<dialog id="helpDialog" autofocus>
+	<dialog id="helpDialog">
 		<header>
 			<h2>Was ist Just One?</h2>
 			<form method="dialog">
 				<button type="submit" title="Schließen">×</button>
 			</form>
 		</header>
-		<p>Just One ist ein kooperatives Wortspiel, bei dem ihr gemeinsam so viele geheime Wörter wie möglich erratet.
-		</p>
-		<p>Ihr spielt zusammen gegen das Spiel – nicht gegeneinander.</p>
-		<p>Ziel ist: In jeder Runde soll eine Person das geheime Wort erraten, mit Hilfe von genau einem Hinweis pro
-			Mitspieler.</p>
+		<div class="help-content" tabindex="-1" autofocus>
+			<p>Just One ist ein kooperatives Wortspiel, bei dem ihr gemeinsam so viele geheime Wörter wie möglich erratet.
+			</p>
+			<p>Ihr spielt zusammen gegen das Spiel – nicht gegeneinander.</p>
+			<p>Ziel ist: In jeder Runde soll eine Person das geheime Wort erraten, mit Hilfe von genau einem Hinweis pro
+				Mitspieler.</p>
 
-		<h3>So funktioniert eine Runde</h3>
-		<ol>
-			<li>Bestimmt eine ratende Person.</li>
-			<li>Die ratende Person klickt auf „Neue Karte" und dreht sofort das Display zu den anderen Spielern (nicht
-				warten!).</li>
-			<li>Diese Person sagt eine Zahl von 1 bis 5.</li>
-			<li>Die anderen schauen auf das Display und sehen das entsprechende Wort.</li>
-			<li>Alle anderen schreiben nun einen einzigen Hinweis auf (z. B. auf einen Zettel, ein Handy oder eine
-				Tafel). Wichtig: Zeigt eure Hinweise nicht und sprecht euch nicht ab.</li>
-			<li>Doppelte oder sehr ähnliche Hinweise werden gestrichen. Sie dürfen nicht gezeigt werden.</li>
-			<li>Wenn alle Hinweise gestrichen werden, wird das Wort übersprungen und es gibt keinen Rateversuch.</li>
-			<li>Von den übrig gebliebenen Hinweisen darf die ratende Person genau einen Tipp abgeben.</li>
-			<li>Dann beginnt die nächste Runde mit einer neuen ratenden Person.</li>
-		</ol>
-		<p><strong>Wichtig: Die Animation verhindert, dass die ratende Person beim Klicken bereits das Wort
-				sieht.</strong></p>
+			<h3>So funktioniert eine Runde</h3>
+			<ol>
+				<li>Bestimmt eine ratende Person.</li>
+				<li>Die ratende Person klickt auf „Neue Karte" und dreht sofort das Display zu den anderen Spielern (nicht
+					warten!).</li>
+				<li>Diese Person sagt eine Zahl von 1 bis 5.</li>
+				<li>Die anderen schauen auf das Display und sehen das entsprechende Wort.</li>
+				<li>Alle anderen schreiben nun einen einzigen Hinweis auf (z. B. auf einen Zettel, ein Handy oder eine
+					Tafel). Wichtig: Zeigt eure Hinweise nicht und sprecht euch nicht ab.</li>
+				<li>Doppelte oder sehr ähnliche Hinweise werden gestrichen. Sie dürfen nicht gezeigt werden.</li>
+				<li>Wenn alle Hinweise gestrichen werden, wird das Wort übersprungen und es gibt keinen Rateversuch.</li>
+				<li>Von den übrig gebliebenen Hinweisen darf die ratende Person genau einen Tipp abgeben.</li>
+				<li>Dann beginnt die nächste Runde mit einer neuen ratenden Person.</li>
+			</ol>
+			<p><strong>Wichtig: Die Animation verhindert, dass die ratende Person beim Klicken bereits das Wort
+					sieht.</strong></p>
 
-		<h3>Beispiel</h3>
-		<p>Das geheime Wort ist „Apfel“.</p>
-		<p>Die Hinweise sind: Obst, Rot, Stiel, Kernobst, Baum.</p>
-		<p>Obst und Kernobst sind sich zu ähnlich → beide werden gestrichen.</p>
-		<p>Die ratende Person sieht also: Rot, Stiel und Baum.</p>
-		<p>Sie sagt: „Apfel!“ → richtig!</p>
+			<h3>Beispiel</h3>
+			<p>Das geheime Wort ist „Apfel“.</p>
+			<p>Die Hinweise sind: Obst, Rot, Stiel, Kernobst, Baum.</p>
+			<p>Obst und Kernobst sind sich zu ähnlich → beide werden gestrichen.</p>
+			<p>Die ratende Person sieht also: Rot, Stiel und Baum.</p>
+			<p>Sie sagt: „Apfel!“ → richtig!</p>
 
-		<h3>Was diese App macht und was nicht</h3>
-		<p>Diese App ersetzt nur die Karten des Brettspiels.</p>
-		<p>Sie zeigt zufällig neue Wörter an und mischt sie fair durch.</p>
-		<p>Die App sammelt keine Hinweise, streicht keine Doppelungen und zählt keine Punkte.</p>
-		<p>Zum Spielen braucht ihr weiterhin etwas, um Hinweise aufzuschreiben (z. B. Zettel oder Handy).
-		</p>
+			<h3>Was diese App macht und was nicht</h3>
+			<p>Diese App ersetzt nur die Karten des Brettspiels.</p>
+			<p>Sie zeigt zufällig neue Wörter an und mischt sie fair durch.</p>
+			<p>Die App sammelt keine Hinweise, streicht keine Doppelungen und zählt keine Punkte.</p>
+			<p>Zum Spielen braucht ihr weiterhin etwas, um Hinweise aufzuschreiben (z. B. Zettel oder Handy).
+			</p>
 
-		<h3>Wichtige Hinweise</h3>
-		<p>Ein Hinweis darf nur aus einem Wort bestehen.</p>
-		<p>Zahlen, Namen, Abkürzungen und Sonderzeichen zählen auch als ein Wort (007, SMS, €).</p>
-		<p>Ungültig sind Hinweise, die …</p>
-		<ul>
-			<li>das geheime Wort enthalten oder eine andere Schreibweise davon</li>
-			<li>denselben Wortstamm benutzen (Prinz – Prinzessin, Spieler – Spielfeld)</li>
-			<li>verschiedene Formen desselben Wortes sind (Prinz – Prinzen, Bäcker – Bäckerin)</li>
-			<li>eine Übersetzung des geheimen Wortes sind</li>
-			<li>zu ähnlich klingen (Schweiz – Schweiß)</li>
-			<li>frei erfunden sind.</li>
-		</ul>
-		<p>Im Zweifel lieber streichen als diskutieren.</p>
-		<p>Je fairer ihr spielt, desto spannender wird das Spiel!</p>
+			<h3>Wichtige Hinweise</h3>
+			<p>Ein Hinweis darf nur aus einem Wort bestehen.</p>
+			<p>Zahlen, Namen, Abkürzungen und Sonderzeichen zählen auch als ein Wort (007, SMS, €).</p>
+			<p>Ungültig sind Hinweise, die …</p>
+			<ul>
+				<li>das geheime Wort enthalten oder eine andere Schreibweise davon</li>
+				<li>denselben Wortstamm benutzen (Prinz – Prinzessin, Spieler – Spielfeld)</li>
+				<li>verschiedene Formen desselben Wortes sind (Prinz – Prinzen, Bäcker – Bäckerin)</li>
+				<li>eine Übersetzung des geheimen Wortes sind</li>
+				<li>zu ähnlich klingen (Schweiz – Schweiß)</li>
+				<li>frei erfunden sind.</li>
+			</ul>
+			<p>Im Zweifel lieber streichen als diskutieren.</p>
+			<p>Je fairer ihr spielt, desto spannender wird das Spiel!</p>
+		</div>
 	</dialog>
 	<script type="module" src="./js/app.js"></script>
 </body>

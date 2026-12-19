@@ -14,6 +14,7 @@ const AUTO_RELOAD_ON_SW_UPDATE = true;
 const newCardButton = document.querySelector("#newCard");
 const helpButton = document.querySelector("#help");
 const helpDialog = document.querySelector("#helpDialog");
+const helpContent = helpDialog.querySelector(".help-content");
 const rollSteps = 12;
 let fillerPool = [];
 
@@ -106,7 +107,7 @@ function init() {
 	newCardButton.addEventListener("click", loadWords, false);
 	helpButton.addEventListener("click", () => {
 		helpDialog.showModal();
-		helpDialog.scrollTop = 0;
+		helpContent.scrollTop = 0;
 	});
 	helpDialog.addEventListener("click", (event) => {
 		if (event.target !== helpDialog) {
