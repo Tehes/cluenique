@@ -20,7 +20,6 @@ const defaultViewport = viewport.content;
 const logo = document.querySelector("#logo");
 const helpButton = document.querySelector("#help");
 const helpDialog = document.querySelector("#helpDialog");
-const helpTitle = helpDialog.querySelector("h2");
 const helpContent = helpDialog.querySelector(".help-content");
 const multiplayerHelp = document.querySelector("#multiplayerHelp");
 const cardsHelp = document.querySelector("#cardsHelp");
@@ -73,9 +72,8 @@ async function showMode() {
 		logo.removeAttribute("href");
 		logo.removeAttribute("title");
 	}
-	helpTitle.textContent = cardMode ? "Spielen mit Karten" : "So spielt ihr";
-	multiplayerHelp.hidden = article.hidden = cardMode;
-	cardsHelp.hidden = cardList.hidden = newCardButton.hidden = !cardMode;
+	article.hidden = cardMode;
+	cardList.hidden = newCardButton.hidden = !cardMode;
 	helpButton.hidden = false;
 	loadingMessage.hidden = true;
 	modes[name].show();
@@ -104,6 +102,8 @@ function init() {
 	logo.addEventListener("click", navigate);
 	globalThis.addEventListener("popstate", showMode);
 	helpButton.addEventListener("click", () => {
+		multiplayerHelp.open = !article.hidden;
+		cardsHelp.open = !cardList.hidden;
 		helpDialog.showModal();
 		helpContent.scrollTop = 0;
 	});
