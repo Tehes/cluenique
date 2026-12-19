@@ -11,7 +11,7 @@ See [the backend guide](api/README.md) for deployment and testing.
 
 ## Cards only
 
-Choose “Nur Spielkarten anzeigen” or open [the cards](https://tehes.github.io/just-one/cards/)
+Choose “Nur Spielkarten anzeigen” or open [the cards](https://tehes.github.io/just-one/?mode=cards)
 on one shared device. No name or room is required. Tap the Cluenique logo to return home.
 
 - Play with a group (one guesser, at least two hint-givers).

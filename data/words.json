@@ -1,8 +1,4 @@
-/* --------------------------------------------------------------------------------------------------
-curated Words
----------------------------------------------------------------------------------------------------*/
-
-export const justOneWords = [
+[
 	"Barbie",
 	"Schokolade",
 	"Schnee",
@@ -250,7 +246,7 @@ export const justOneWords = [
 	"Bühne",
 	"Fleece",
 	"Maus",
-	"Kette",
+	"Kompass",
 	"Bauernhof",
 	"Belgien",
 	"Frankreich",
@@ -457,7 +453,7 @@ export const justOneWords = [
 	"Bogen",
 	"Mars",
 	"Golf",
-	"Ticket",
+	"Hängematte",
 	"Mythos",
 	"Facebook",
 	"Eichel",
@@ -552,5 +548,5 @@ export const justOneWords = [
 	"Garten",
 	"Malerei",
 	"Hütte",
-	"Reformation",
-];
+	"Reformation"
+]

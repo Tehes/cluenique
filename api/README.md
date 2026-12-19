@@ -1,7 +1,8 @@
 # Cluenique
 
-GitHub Pages serves multiplayer at `/just-one/` and cards at `/just-one/cards/`.
-Both modes use `js/words.js`. Only multiplayer connects to the Worker.
+GitHub Pages serves both modes from `/just-one/`. Use `?mode=cards` for cards
+or `?code=123456` for a room invitation. Only multiplayer connects to the Worker.
+The Worker and the card mode share `data/words.json`.
 
 ## Deploy
 
@@ -13,9 +14,9 @@ sh api/deploy.sh --dry-run
 sh api/deploy.sh
 ```
 
-The script stages the two ES modules unchanged in a temporary directory for
+The script stages the Worker and the JSON word list in a temporary directory for
 `cf deploy --prebuilt`. Redeploy after editing `api/main.js`, the Worker config
-or `js/words.js`. The client connects to the address in `js/app.js`.
+or `data/words.json`. The client connects to the address in `js/multiplayer.js`.
 The Worker accepts the GitHub Pages origin and local development on port 5500.
 
 Each room has a SQLite-backed Durable Object. The code is a public invitation,

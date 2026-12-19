@@ -1,25 +1,23 @@
 /* --------------------------------------------------------------------------------------------------
 Imports
 ---------------------------------------------------------------------------------------------------*/
-
-import { justOneWords } from "../../js/words.js";
-import { initServiceWorker } from "../../js/service-worker-manager.js";
+import words from "../data/words.json" with { type: "json" };
 
 /* --------------------------------------------------------------------------------------------------
 Variables
 ---------------------------------------------------------------------------------------------------*/
-const USE_SERVICE_WORKER = false;
-const AUTO_RELOAD_ON_SW_UPDATE = true;
-
-const newCardButton = document.querySelector("#newCard");
-const helpButton = document.querySelector("#help");
-const helpDialog = document.querySelector("#helpDialog");
-const helpContent = helpDialog.querySelector(".help-content");
 const rollSteps = 12;
+const deck = [...words];
 let fillerPool = [];
 
 /* --------------------------------------------------------------------------------------------------
-functions
+DOM references
+---------------------------------------------------------------------------------------------------*/
+const newCardButton = document.querySelector("#newCard");
+const listElements = document.querySelectorAll("#cards li span:nth-of-type(2)");
+
+/* --------------------------------------------------------------------------------------------------
+Card selection
 ---------------------------------------------------------------------------------------------------*/
 function shuffleArray(items) {
 	let i = items.length;
@@ -33,9 +31,8 @@ function shuffleArray(items) {
 }
 
 function loadWords() {
-	const listElements = document.querySelectorAll("div span:nth-of-type(2)");
-	const finalWords = justOneWords.slice(0, listElements.length);
-	fillerPool = justOneWords.slice(listElements.length);
+	const finalWords = deck.slice(0, listElements.length);
+	fillerPool = deck.slice(listElements.length);
 
 	shuffleArray(fillerPool);
 
@@ -43,9 +40,12 @@ function loadWords() {
 		startRoll(listElements[i], finalWords[i] || "");
 	}
 
-	justOneWords.push(...justOneWords.splice(0, listElements.length));
+	deck.push(...deck.splice(0, listElements.length));
 }
 
+/* --------------------------------------------------------------------------------------------------
+Word animation
+---------------------------------------------------------------------------------------------------*/
 function startRoll(target, finalWord) {
 	target.dataset.rollsLeft = String(rollSteps);
 	target.dataset.finalWord = finalWord;
@@ -100,37 +100,15 @@ function restartAnimation(target) {
 	previous.classList.add("animate");
 }
 
-function init() {
-	document.addEventListener("touchstart", function () {}, false);
-	shuffleArray(justOneWords);
-	loadWords();
-	newCardButton.addEventListener("click", loadWords, false);
-	helpButton.addEventListener("click", () => {
-		helpDialog.showModal();
-		helpContent.scrollTop = 0;
-	});
-	helpDialog.addEventListener("click", (event) => {
-		if (event.target !== helpDialog) {
-			return;
-		}
-		const { left, right, top, bottom } = helpDialog.getBoundingClientRect();
-		const { clientX, clientY } = event;
-		if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
-			helpDialog.close();
-		}
-	});
-
-	initServiceWorker({
-		useServiceWorker: USE_SERVICE_WORKER,
-		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
-	});
+/* --------------------------------------------------------------------------------------------------
+Initialization
+---------------------------------------------------------------------------------------------------*/
+export function init() {
+	document.addEventListener("touchstart", () => {}, false);
+	newCardButton.addEventListener("click", loadWords);
 }
 
-/* --------------------------------------------------------------------------------------------------
-public members, exposed with return statement
----------------------------------------------------------------------------------------------------*/
-globalThis.app = {
-	init,
-};
-
-app.init();
+export function show() {
+	shuffleArray(deck);
+	loadWords();
+}

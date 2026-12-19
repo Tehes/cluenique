@@ -1,18 +1,7 @@
-// Keep PROJECT_SLUG in sync with js/service-worker-manager.js so both use the same cache prefix.
-function getProjectSlugFromSW() {
-	const scopeUrl = new URL(self.registration.scope);
-	const hostname = scopeUrl.hostname;
-	const pathParts = scopeUrl.pathname.split("/").filter(Boolean);
 
-	const isGitHubPages = hostname.endsWith(".github.io");
-
-	if (isGitHubPages && pathParts.length > 0) {
-		return pathParts[0].toLowerCase();
-	}
-
-	return hostname.replace(/[^\w-]/g, "_").toLowerCase();
-}
-
+/* --------------------------------------------------------------------------------------------------
+Variables
+---------------------------------------------------------------------------------------------------*/
 const PROJECT_SLUG = getProjectSlugFromSW();
 const VERSION = "2026-12-19-v9";
 // Retire existing registrations even when visitors open a multiplayer link directly.
@@ -28,6 +17,27 @@ const ALLOWED_ORIGINS = new Set([
 	// add more if needed
 ]);
 
+/* --------------------------------------------------------------------------------------------------
+Project detection
+---------------------------------------------------------------------------------------------------*/
+// Keep PROJECT_SLUG in sync with js/service-worker-manager.js so both use the same cache prefix.
+function getProjectSlugFromSW() {
+	const scopeUrl = new URL(self.registration.scope);
+	const hostname = scopeUrl.hostname;
+	const pathParts = scopeUrl.pathname.split("/").filter(Boolean);
+
+	const isGitHubPages = hostname.endsWith(".github.io");
+
+	if (isGitHubPages && pathParts.length > 0) {
+		return pathParts[0].toLowerCase();
+	}
+
+	return hostname.replace(/[^\w-]/g, "_").toLowerCase();
+}
+
+/* --------------------------------------------------------------------------------------------------
+Event handling
+---------------------------------------------------------------------------------------------------*/
 self.addEventListener("install", (event) => {
 	event.waitUntil(self.skipWaiting());
 });

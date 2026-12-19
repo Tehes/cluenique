@@ -14,7 +14,7 @@
         "mainModule": "api/main.js",
         "modules": {
             "api/main.js": { "type": "esm" },
-            "js/words.js": { "type": "esm" }
+            "data/words.json": { "type": "text" }
         }
     }
 }

@@ -1,11 +1,22 @@
+/* --------------------------------------------------------------------------------------------------
+Imports
+---------------------------------------------------------------------------------------------------*/
 import { DurableObject } from "cloudflare:workers";
-import { justOneWords } from "../js/words.js";
+import wordsJson from "../data/words.json";
 
+/* --------------------------------------------------------------------------------------------------
+Variables
+---------------------------------------------------------------------------------------------------*/
 const origins = new Set(["https://tehes.github.io", "http://127.0.0.1:5500", "http://localhost:5500"]);
 const lifetime = 6 * 60 * 60 * 1000;
 const maxPlayers = 8;
 const deckSize = 13;
+// The prebuilt Worker imports the JSON file as a text module.
+const wordList = JSON.parse(wordsJson);
 
+/* --------------------------------------------------------------------------------------------------
+Request routing
+---------------------------------------------------------------------------------------------------*/
 export default {
     fetch(request, env) {
         const path = new URL(request.url).pathname;
@@ -24,6 +35,9 @@ export default {
     },
 };
 
+/* --------------------------------------------------------------------------------------------------
+Input validation
+---------------------------------------------------------------------------------------------------*/
 function cleanText(value, limit) {
     if (typeof value !== "string" || value.length > limit || /[\u0000-\u001f\u202a-\u202e]/u.test(value)) {
         return "";
@@ -31,8 +45,11 @@ function cleanText(value, limit) {
     return value.trim().normalize("NFC");
 }
 
+/* --------------------------------------------------------------------------------------------------
+Game and rounds
+---------------------------------------------------------------------------------------------------*/
 function startGame(room) {
-    const words = [...new Set(justOneWords)];
+    const words = [...new Set(wordList)];
     for (let i = words.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [words[i], words[j]] = [words[j], words[i]];
@@ -133,6 +150,9 @@ function removePlayer(room, target) {
     }
 }
 
+/* --------------------------------------------------------------------------------------------------
+Player actions
+---------------------------------------------------------------------------------------------------*/
 function play(room, id, action) {
     const game = room.game;
     const round = game?.round;
@@ -237,6 +257,9 @@ function play(room, id, action) {
     return invalid;
 }
 
+/* --------------------------------------------------------------------------------------------------
+Player view
+---------------------------------------------------------------------------------------------------*/
 // Build a fresh view for each seat. Never serialize the room or deck to a client.
 function view(room, id, online) {
     const { code, phase, host, game } = room;
@@ -278,6 +301,9 @@ function view(room, id, online) {
     return state;
 }
 
+/* --------------------------------------------------------------------------------------------------
+Room and WebSocket lifecycle
+---------------------------------------------------------------------------------------------------*/
 export class Room extends DurableObject {
     constructor(ctx, env) {
         super(ctx, env);
