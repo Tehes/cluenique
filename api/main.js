@@ -270,6 +270,7 @@ function view(room, id, online) {
     }
     if (phase === "result") {
         state.result = history.at(-1);
+        state.clues = round.clues.map(({ word, crossed }) => ({ word, crossed }));
     }
     if (phase === "end") {
         state.history = history;

@@ -276,9 +276,9 @@ function renderHints(items, editable = false) {
         const el = document.createElement(editable ? "button" : "span");
         if (editable) {
             el.dataset.clue = item.id;
-            el.classList.toggle("crossed", item.crossed);
         }
-        el.textContent = editable ? item.word : item;
+        el.classList.toggle("crossed", item.crossed === true);
+        el.textContent = item.word ?? item;
         ui.hints.append(el);
     }
 }
@@ -362,6 +362,7 @@ function renderTurn(changed) {
                 result.lostCard ? "Eine weitere Karte geht verloren." : result.lostPoint ? "Ein Punkt geht verloren." :
                 result.outcome === "hit" ? "+1 Punkt" : "Kein Punkt";
             heading(outcomes[result.outcome], result.word, (result.guess ? `Tipp: ${result.guess} · ` : "") + note);
+            renderHints(state.clues);
             ui.next.hidden = false;
             ui.next.textContent = state.left ? "Nächste Runde" : "Zum Ergebnis";
             break;
