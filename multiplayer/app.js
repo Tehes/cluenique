@@ -1,4 +1,4 @@
-const endpoint = "wss://cluenique.tino-sabetta.workers.dev";
+const endpoint = "wss://cluenique.tehes.workers.dev";
 const sessionKey = "multiplayer.seat";
 const lastKey = "just-one.multiplayer.last";
 const outcomes = { hit: "Richtig", miss: "Falsch", pass: "Gepasst", empty: "Alle gestrichen" };
