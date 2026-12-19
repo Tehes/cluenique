@@ -13,7 +13,7 @@ const AUTO_RELOAD_ON_SW_UPDATE = true;
 
 const newCardButton = document.querySelector("#newCard");
 const helpButton = document.querySelector("#help");
-const helpOverlay = document.querySelector("#helpOverlay");
+const helpDialog = document.querySelector("#helpDialog");
 const rollSteps = 12;
 let fillerPool = [];
 
@@ -99,16 +99,25 @@ function restartAnimation(target) {
 	previous.classList.add("animate");
 }
 
-function showHelp() {
-	helpOverlay.classList.toggle("hidden");
-}
-
 function init() {
 	document.addEventListener("touchstart", function () {}, false);
 	shuffleArray(justOneWords);
 	loadWords();
 	newCardButton.addEventListener("click", loadWords, false);
-	helpButton.addEventListener("click", showHelp, false);
+	helpButton.addEventListener("click", () => {
+		helpDialog.showModal();
+		helpDialog.scrollTop = 0;
+	});
+	helpDialog.addEventListener("click", (event) => {
+		if (event.target !== helpDialog) {
+			return;
+		}
+		const { left, right, top, bottom } = helpDialog.getBoundingClientRect();
+		const { clientX, clientY } = event;
+		if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
+			helpDialog.close();
+		}
+	});
 
 	initServiceWorker({
 		useServiceWorker: USE_SERVICE_WORKER,
