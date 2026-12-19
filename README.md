@@ -8,7 +8,7 @@
 [Duplicates crossed out]: img/review.png
 [Five numbered words]: img/cards.png
 
-In [Cluenique](https://tehes.github.io/just-one/), your team tries to guess as many secret
+In [Cluenique](https://tehes.github.io/cluenique/), your team tries to guess as many secret
 words as possible. Take turns guessing while everyone else writes clues. If a clue
 appears more than once, the team loses every copy.
 
@@ -66,7 +66,7 @@ See [the backend guide](api/README.md) for deployment and testing.
 
 ### Cards only
 
-Choose “Nur Spielkarten anzeigen” or open [the cards](https://tehes.github.io/just-one/?mode=cards)
+Choose “Nur Spielkarten anzeigen” or open [the cards](https://tehes.github.io/cluenique/?mode=cards)
 on one shared device. No name or room is required. Each clue giver writes one clue on
 paper, a small whiteboard or a phone. If you want to keep score, track it yourselves.
 
@@ -82,7 +82,7 @@ for personal, educational and non-commercial purposes.
 
 If you publicly redistribute Cluenique or a modified version, you must
 
-- prominently credit Cluenique and link to the [original repository](https://github.com/Tehes/just-one)
+- prominently credit Cluenique and link to the [original repository](https://github.com/Tehes/cluenique)
 - visibly credit Cluenique and its author, Tino Sabetta, wherever technically and contextually appropriate
 - clearly mark any modified version as modified and unofficial
 

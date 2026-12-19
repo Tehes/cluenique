@@ -1,6 +1,6 @@
 # Cluenique
 
-GitHub Pages serves both modes from `/just-one/`. Use `?mode=cards` for cards
+GitHub Pages serves both modes from `/cluenique/`. Use `?mode=cards` for cards
 or `?code=123456` for a room invitation. Only multiplayer connects to the Worker.
 The Worker and the card mode share `data/words.json`.
 

@@ -3,7 +3,7 @@ Variables
 ---------------------------------------------------------------------------------------------------*/
 const ENDPOINT = "wss://cluenique.tehes.workers.dev";
 const SESSION_KEY = "multiplayer.seat";
-const LAST_SEAT_KEY = "just-one.multiplayer.last";
+const LAST_SEAT_KEY = "cluenique.multiplayer.last";
 const SEAT_LIFETIME = 6 * 60 * 60 * 1000;
 const OUTCOMES = { hit: "Richtig", miss: "Falsch", pass: "Gepasst", empty: "Alle gestrichen" };
 
