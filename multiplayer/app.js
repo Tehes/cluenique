@@ -334,7 +334,7 @@ function renderTurn(changed) {
             if (guessing) {
                 waiting("Du rätst", "Dein Team vergleicht", "Gleich siehst du die Hinweise.");
             } else {
-                heading("Hinweise prüfen", state.word, "Tippt doppelte und ungültige Hinweise an. Einigt euch vor der Freigabe.");
+                heading("Hinweise prüfen", state.word, "Streicht doppelte und ungültige Hinweise durch Antippen. Einigt euch vor der Freigabe.");
                 renderHints(state.clues, true);
                 ui.release.hidden = false;
                 ui.release.textContent = state.clues.every((c) => c.crossed) ? "Ohne Hinweise weiter" : "Freigeben";
