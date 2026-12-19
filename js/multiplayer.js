@@ -183,10 +183,27 @@ function handleMessage(event) {
 		heartbeat = setInterval(ping, 25000);
 	} else if (data.state) {
 		render(data.state);
+		if (data.state.trackResult) {
+			trackResult(data.state);
+		}
 		if (data.error) {
 			showMessage(data.error);
 		}
 	}
+}
+
+function trackResult({ startingPlayers, score, history }) {
+	globalThis.umami?.track("Cluenique", {
+		players: startingPlayers,
+		score,
+		rounds: history.length,
+		hits: history.filter((entry) => entry.outcome === "hit").length,
+		misses: history.filter((entry) => entry.outcome === "miss").length,
+		passes: history.filter((entry) => entry.outcome === "pass").length,
+		empty: history.filter((entry) => entry.outcome === "empty").length,
+		shieldsEarned: history.filter((entry) => entry.earned).length,
+		shieldsUsed: history.filter((entry) => entry.saved).length,
+	});
 }
 
 function send(type, fields = {}) {

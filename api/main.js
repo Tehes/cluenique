@@ -56,6 +56,8 @@ function startGame(room) {
     }
     room.game = {
         deck: words,
+        startingPlayers: room.players.length,
+        resultAssigned: false,
         left: deckSize,
         score: 0,
         streak: 0,
@@ -332,12 +334,17 @@ export class Room extends DurableObject {
         return online;
     }
 
-    broadcast(room) {
+    broadcast(room, resultHost) {
         const online = this.connections();
         for (const player of room.players) {
             const socket = online.get(player.id);
             if (socket) {
-                socket.send(JSON.stringify({ state: view(room, player.id, online) }));
+                const state = view(room, player.id, online);
+                if (player.id === resultHost) {
+                    state.trackResult = true;
+                    state.startingPlayers = room.game.startingPlayers;
+                }
+                socket.send(JSON.stringify({ state }));
             }
         }
     }
@@ -440,10 +447,16 @@ export class Room extends DurableObject {
             socket.send(JSON.stringify({ error, state: view(room, id, this.connections()) }));
             return;
         }
+        // Assign the result once, even if the host reconnects or changes on the results screen.
+        let resultHost;
+        if (room.phase === "end" && room.game.resultAssigned === false && this.connections().has(room.host)) {
+            resultHost = room.host;
+            room.game.resultAssigned = true;
+        }
         const isNew = !room.expires;
         room.expires = Date.now() + lifetime;
         storage.kv.put("room", room);
-        this.broadcast(room);
+        this.broadcast(room, resultHost);
         if (isNew) {
             await storage.setAlarm(room.expires);
         }
