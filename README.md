@@ -1,5 +1,11 @@
 # Cluenique
 
+<p align="center">
+    <img src="img/home.png" width="32%" alt="Cluenique home screen with options to create or join a game">
+    <img src="img/review.png" width="32%" alt="Multiplayer clue review for Feuer with both copies of Flamme crossed out">
+    <img src="img/cards.png" width="32%" alt="Cards-only mode showing five numbered words and the Neue Karte button">
+</p>
+
 Cluenique is a cooperative word game with a German interface and word list.
 Open [Cluenique](https://tehes.github.io/just-one/) to choose how to play.
 
