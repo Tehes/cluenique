@@ -332,7 +332,7 @@ function renderTurn(changed) {
         }
         case "review":
             if (guessing) {
-                waiting("Du rätst", "Dein Team vergleicht", "Gleich siehst du die übrigen Hinweise.");
+                waiting("Du rätst", "Dein Team vergleicht", "Gleich siehst du die Hinweise.");
             } else {
                 heading("Hinweise prüfen", state.word, "Tippt doppelte und ungültige Hinweise an. Einigt euch vor der Freigabe.");
                 renderHints(state.clues, true);
