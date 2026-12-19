@@ -264,10 +264,19 @@ Accessibility should be **pragmatic, not performative**.
 ## Service Workers (Very Conservative)
 
 - Do not modify SW logic unless explicitly requested.
+- Preserve the project's Service Worker and auto-reload settings unless explicitly asked to change them.
+  Just One keeps both `USE_SERVICE_WORKER` and `AUTO_RELOAD_ON_SW_UPDATE` set to `true` in `js/app.js`.
+- Keep `js/service-worker-manager.js` byte-identical to the shared Starting Template manager.
+  Put configuration and app-specific update handling in the application's entry point and
+  project-specific caching in `service-worker.js`.
+- Use a stable `service-worker.js` URL with `updateViaCache: "none"`. Define the version only in
+  `service-worker.js` as `const VERSION = "YYYY-MM-DD-vN";`. Start at `v1` each day and increment
+  `N` for each additional relevant commit that day. Never put a version in the registration URL.
 - Respect:
   - Versioning
   - Cache prefixes
   - Scope detection (GitHub Pages vs custom domain vs localhost)
+  - Static HTML query handling and the `-data-cache` exclusion
 - If a project has an active Service Worker, bump its version only when changes affect the deployed
   application's behavior, files used by the browser (HTML, CSS, JavaScript, assets, or runtime data),
   or Service Worker behavior.
@@ -278,6 +287,16 @@ Accessibility should be **pragmatic, not performative**.
   (no delayed bump in a later commit).
 - Never experiment with SW behavior.
 - Do not enable SWs in environments explicitly excluded by the project.
+
+### Offline Strategy
+
+- Use runtime caching by default. Offline support is an optional convenience for returning visitors.
+  Full offline availability after the first visit is generally unnecessary.
+- Consider precaching when normal browsing is unlikely to cover the resources users expect offline.
+  Users should not have to explore every option or encounter every possible outcome to cache them.
+- Precache only when the expected benefit and reuse justify the extra download size and maintenance.
+- Derive asset lists from existing project data where possible to avoid duplicate inventories.
+- Keep cached API data in a separate, application-managed cache with its own refresh and invalidation logic.
 
 ---
 

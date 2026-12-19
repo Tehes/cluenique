@@ -3,10 +3,14 @@ Imports
 ---------------------------------------------------------------------------------------------------*/
 
 import { justOneWords } from "./words.js";
+import { initServiceWorker } from "./service-worker-manager.js";
 
 /* --------------------------------------------------------------------------------------------------
 Variables
 ---------------------------------------------------------------------------------------------------*/
+const USE_SERVICE_WORKER = true;
+const AUTO_RELOAD_ON_SW_UPDATE = true;
+
 const newCardButton = document.querySelector("#newCard");
 const helpButton = document.querySelector("#help");
 const helpOverlay = document.querySelector("#helpOverlay");
@@ -105,6 +109,11 @@ function init() {
 	loadWords();
 	newCardButton.addEventListener("click", loadWords, false);
 	helpButton.addEventListener("click", showHelp, false);
+
+	initServiceWorker({
+		useServiceWorker: USE_SERVICE_WORKER,
+		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
+	});
 }
 
 /* --------------------------------------------------------------------------------------------------

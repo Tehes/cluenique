@@ -18,6 +18,7 @@ table. The UI and word list are in German.
 ## Usage
 
 Open `https://tehes.github.io/just-one/` on a shared device.
+To play offline later, let the game load fully, then reload it once while still online.
 
 ## How to use it at the table
 
