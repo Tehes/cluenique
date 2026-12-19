@@ -331,7 +331,7 @@ function renderTurn(changed) {
             break;
         case "guess":
             if (guessing) {
-                heading("Du rätst", "Was passt dazu?");
+                heading("Du rätst", "Welcher Begriff ist gesucht?");
             } else {
                 waiting("Gesuchtes Wort", state.word, `${name} überlegt …`);
             }
