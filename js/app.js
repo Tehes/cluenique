@@ -8,7 +8,7 @@ import { initServiceWorker } from "./service-worker-manager.js";
 /* --------------------------------------------------------------------------------------------------
 Variables
 ---------------------------------------------------------------------------------------------------*/
-const USE_SERVICE_WORKER = true;
+const USE_SERVICE_WORKER = false;
 const AUTO_RELOAD_ON_SW_UPDATE = true;
 
 const newCardButton = document.querySelector("#newCard");

@@ -14,7 +14,9 @@ function getProjectSlugFromSW() {
 }
 
 const PROJECT_SLUG = getProjectSlugFromSW();
-const VERSION = "2026-12-19-v8";
+const VERSION = "2026-12-19-v9";
+// Retire existing registrations even when visitors open a multiplayer link directly.
+const RETIRE_SERVICE_WORKER = true;
 const CACHE_PREFIX = `${PROJECT_SLUG}-cache-`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 
@@ -38,7 +40,7 @@ self.addEventListener("message", (event) => {
 
 // Example: cache-first / stale-while-revalidate for GET requests
 self.addEventListener("fetch", (event) => {
-	if (event.request.method !== "GET") {
+	if (RETIRE_SERVICE_WORKER || event.request.method !== "GET") {
 		return;
 	}
 
@@ -97,7 +99,7 @@ self.addEventListener("activate", (event) => {
 								return false;
 							}
 							// keep current cache
-							if (name === CACHE_NAME) {
+							if (!RETIRE_SERVICE_WORKER && name === CACHE_NAME) {
 								return false;
 							}
 							// never touch data caches like "<slug>-data-cache"
@@ -110,5 +112,5 @@ self.addEventListener("activate", (event) => {
 				)
 			),
 	);
-	event.waitUntil(self.clients.claim());
+	event.waitUntil(RETIRE_SERVICE_WORKER ? self.registration.unregister() : self.clients.claim());
 });
