@@ -382,6 +382,16 @@ li:nth-child(5n) .avatar, #numbers button:nth-child(5) {
     font-size: min(8vw, 38px);
 }
 
+#choices li {
+    min-height: clamp(50px, 7.5dvh, 68px);
+    gap: 16px;
+}
+
+#choices b {
+    font: 400 clamp(21px, 6vw, 29px)/1.1 var(--display);
+    text-transform: uppercase;
+}
+
 #hints {
     margin-top: var(--gap);
 }

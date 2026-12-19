@@ -48,6 +48,10 @@ function startGame(room) {
     beginRound(room, room.players[Math.floor(Math.random() * room.players.length)]);
 }
 
+function currentCard(game) {
+    return game.deck.slice((game.left - 1) * 5, game.left * 5);
+}
+
 function beginRound(room, player) {
     room.phase = "pick";
     room.game.round = {
@@ -119,10 +123,8 @@ function removePlayer(room, target) {
             round.guesser = room.players.at(index - 1)?.id;
         }
     } else if (round.guesser === target) {
-        // The replacement already saw this word as a clue giver.
-        if (round.word) {
-            game.deck.splice((game.left - 1) * 5, 5);
-        }
+        // The replacement already saw all five words, even before the pick.
+        game.deck.splice((game.left - 1) * 5, 5);
         beginRound(room, room.players[index % room.players.length]);
     } else if (room.phase === "write" || room.phase === "review") {
         round.clues = round.clues.filter((clue) => clue.author !== target);
@@ -148,7 +150,7 @@ function play(room, id, action) {
             break;
         case "pick":
             if (action.type === "pick" && guessing && [1, 2, 3, 4, 5].includes(action.number)) {
-                round.word = game.deck[(game.left - 1) * 5 + action.number - 1];
+                round.word = currentCard(game)[action.number - 1];
                 room.phase = "write";
                 return;
             }
@@ -249,7 +251,9 @@ function view(room, id, online) {
         left, score, shield, round: round.id, guesser: round.guesser,
         count: round.count, number: history.length + (phase === "result" || phase === "end" ? 0 : 1),
     });
-    if (!guessing || phase === "result" || phase === "end") {
+    if (phase === "pick" && !guessing) {
+        state.choices = currentCard(game);
+    } else if (!guessing || phase === "result" || phase === "end") {
         state.word = round.word;
     }
     if (phase === "write") {

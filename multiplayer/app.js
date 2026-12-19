@@ -230,6 +230,17 @@ function renderTeam(list) {
 function render(next) {
     const changed = next.round !== state?.round || next.phase !== state?.phase;
     state = next;
+    // Older invitations may still load the cached page without the preview.
+    if (changed && ui.choices) {
+        ui.choices.replaceChildren();
+        ui.choices.hidden = !state.choices;
+        state.choices?.forEach((word, index) => {
+            const item = ui.choice.content.cloneNode(true);
+            item.querySelector(".avatar").textContent = index + 1;
+            item.querySelector("b").textContent = word;
+            ui.choices.append(item);
+        });
+    }
     ui.home.hidden = ui.credit.hidden = true;
     ui.game.hidden = ui.team.hidden = false;
     const lobby = state.phase === "lobby";
@@ -301,7 +312,7 @@ function renderTurn(changed) {
                 heading(`Runde ${state.number} · Du rätst`, "Wähle eine Zahl", "Damit bestimmst du euer geheimes Wort.");
                 ui.numbers.hidden = false;
             } else {
-                waiting(`Runde ${state.number}`, `${name} wählt eine Zahl`, "Gleich siehst du das geheime Wort.");
+                heading(`Runde ${state.number}`, `${name} wählt eine Zahl`);
             }
             break;
         case "write": {

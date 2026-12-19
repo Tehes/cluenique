@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
     <main>
@@ -59,6 +59,7 @@
                     <div id="numbers" hidden>
                         <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button>
                     </div>
+                    <ol id="choices" hidden></ol>
                     <div id="hints" hidden></div>
                     <form id="write" hidden>
                         <label>Dein Hinweis<input maxlength="32" required autocomplete="off"></label>
@@ -112,7 +113,10 @@
     <template id="player">
         <li><span class="avatar"></span><b></b><small></small><button title="Entfernen" hidden>×</button></li>
     </template>
+    <template id="choice">
+        <li><span class="avatar"></span><b></b></li>
+    </template>
     <div id="message" hidden></div>
-    <script type="module" src="./app.js?v=2"></script>
+    <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
