@@ -1,0 +1,20 @@
+{
+    "name": "cluenique",
+    "compatibilityDate": "2026-06-01",
+    "workersDev": true,
+    "previewUrls": false,
+    "env": {
+        "ROOMS": { "type": "durable-object", "worker": "cluenique", "exportName": "Room" }
+    },
+    "exports": {
+        "Room": { "type": "durable-object", "storage": "sqlite" }
+    },
+    "manifest": {
+        "type": "complete",
+        "mainModule": "api/main.js",
+        "modules": {
+            "api/main.js": { "type": "esm" },
+            "js/words.js": { "type": "esm" }
+        }
+    }
+}

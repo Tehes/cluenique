@@ -1,0 +1,450 @@
+import { DurableObject } from "cloudflare:workers";
+import { justOneWords } from "../js/words.js";
+
+const origins = new Set(["https://tehes.github.io", "http://127.0.0.1:5500", "http://localhost:5500"]);
+const lifetime = 6 * 60 * 60 * 1000;
+const maxPlayers = 8;
+const deckSize = 13;
+
+export default {
+    fetch(request, env) {
+        const path = new URL(request.url).pathname;
+        if (!origins.has(request.headers.get("Origin"))) {
+            return new Response(null, { status: 403 });
+        }
+        if (request.headers.get("Upgrade") !== "websocket" || !/^\/(new|\d{6})$/.test(path)) {
+            return new Response(null, { status: 400 });
+        }
+        const code = path === "/new"
+            ? String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000)
+            : path.slice(1);
+        const headers = new Headers(request.headers);
+        headers.set("X-Game-Code", code);
+        return env.ROOMS.getByName(code).fetch(new Request(request, { headers }));
+    },
+};
+
+function cleanText(value, limit) {
+    if (typeof value !== "string" || value.length > limit || /[\u0000-\u001f\u202a-\u202e]/u.test(value)) {
+        return "";
+    }
+    return value.trim().normalize("NFC");
+}
+
+function startGame(room) {
+    const words = [...new Set(justOneWords)];
+    for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+    }
+    room.game = {
+        deck: words,
+        left: deckSize,
+        score: 0,
+        streak: 0,
+        shield: false,
+        history: [],
+    };
+    beginRound(room, room.players[Math.floor(Math.random() * room.players.length)]);
+}
+
+function beginRound(room, player) {
+    room.phase = "pick";
+    room.game.round = {
+        id: crypto.randomUUID(),
+        guesser: player.id,
+        count: room.players.length === 3 ? 2 : 1,
+        clues: [],
+        revision: 0,
+    };
+}
+
+function checkClues(room) {
+    const round = room.game.round;
+    if (round.clues.length === (room.players.length - 1) * round.count) {
+        room.phase = "review";
+    }
+}
+
+function finishRound(room, outcome) {
+    const game = room.game;
+    const round = game.round;
+    const entry = { word: round.word, guess: round.guess, outcome };
+    game.left--;
+    if (outcome === "hit") {
+        game.score++;
+        game.streak++;
+        if (game.streak === 3 && !game.shield) {
+            game.shield = true;
+            entry.earned = true;
+        }
+    } else {
+        game.streak = 0;
+        if (outcome === "miss") {
+            if (game.shield) {
+                game.shield = false;
+                entry.saved = true;
+            } else if (game.left > 0) {
+                game.left--;
+                entry.lostCard = true;
+            } else if (game.score > 0) {
+                game.score--;
+                entry.lostPoint = true;
+            }
+        }
+    }
+    game.history.push(entry);
+    room.phase = "result";
+}
+
+function removePlayer(room, target) {
+    const index = room.players.findIndex((player) => player.id === target);
+    if (index < 0) {
+        return;
+    }
+    room.players.splice(index, 1);
+    if (room.host === target) {
+        room.host = room.players[0]?.id;
+    }
+    if (room.phase === "lobby" || room.phase === "end") {
+        return;
+    }
+    const game = room.game;
+    const round = game.round;
+    if (room.players.length < 3 && !(room.phase === "result" && !game.left)) {
+        room.phase = "lobby";
+        delete room.game;
+    } else if (room.phase === "result") {
+        if (round.guesser === target) {
+            round.guesser = room.players.at(index - 1)?.id;
+        }
+    } else if (round.guesser === target) {
+        // The replacement already saw this word as a clue giver.
+        if (round.word) {
+            game.deck.splice((game.left - 1) * 5, 5);
+        }
+        beginRound(room, room.players[index % room.players.length]);
+    } else if (room.phase === "write" || room.phase === "review") {
+        round.clues = round.clues.filter((clue) => clue.author !== target);
+        round.revision++;
+        checkClues(room);
+    }
+}
+
+function play(room, id, action) {
+    const game = room.game;
+    const round = game?.round;
+    const guessing = round?.guesser === id;
+    const invalid = "Die Ansicht hat sich geändert. Bitte versuche es erneut.";
+    if (action.phase !== room.phase || action.round !== round?.id) {
+        return invalid;
+    }
+    switch (room.phase) {
+        case "lobby":
+            if (action.type === "start" && id === room.host && room.players.length >= 3) {
+                startGame(room);
+                return;
+            }
+            break;
+        case "pick":
+            if (action.type === "pick" && guessing && [1, 2, 3, 4, 5].includes(action.number)) {
+                round.word = game.deck[(game.left - 1) * 5 + action.number - 1];
+                room.phase = "write";
+                return;
+            }
+            break;
+        case "write": {
+            if (action.type !== "write" || guessing || round.clues.some((c) => c.author === id)) {
+                break;
+            }
+            if (!Array.isArray(action.words) || action.words.length !== round.count) {
+                return invalid;
+            }
+            const words = action.words.map((value) => cleanText(value, 32));
+            if (words.some((word) => !word || /\s/u.test(word))) {
+                return "Bitte gib pro Feld ein einzelnes Wort ein.";
+            }
+            for (const word of words) {
+                round.clues.push({ id: crypto.randomUUID(), word, author: id, crossed: false });
+            }
+            checkClues(room);
+            return;
+        }
+        case "review": {
+            if (guessing) {
+                break;
+            }
+            if (action.type === "mark") {
+                const clue = round.clues.find((item) => item.id === action.clue);
+                if (!clue || typeof action.crossed !== "boolean") {
+                    return invalid;
+                }
+                clue.crossed = action.crossed;
+                round.revision++;
+                return;
+            }
+            if (action.type === "release" && action.revision === round.revision) {
+                if (round.clues.every((item) => item.crossed)) {
+                    finishRound(room, "empty");
+                } else {
+                    room.phase = "guess";
+                }
+                return;
+            }
+            break;
+        }
+        case "guess":
+            if (guessing && action.type === "pass") {
+                finishRound(room, "pass");
+                return;
+            }
+            if (guessing && action.type === "guess") {
+                const guess = cleanText(action.guess, 64);
+                if (!guess) {
+                    return "Gib deine Lösung ein oder passe.";
+                }
+                round.guess = guess;
+                room.phase = "judge";
+                return;
+            }
+            break;
+        case "judge":
+            if (!guessing && ["hit", "miss"].includes(action.type)) {
+                finishRound(room, action.type);
+                return;
+            }
+            break;
+        case "result":
+            if (action.type === "next") {
+                if (game.left === 0) {
+                    room.phase = "end";
+                } else {
+                    const index = room.players.findIndex((p) => p.id === round.guesser);
+                    beginRound(room, room.players[(index + 1) % room.players.length]);
+                }
+                return;
+            }
+            break;
+        case "end":
+            if (action.type === "restart" && room.host === id) {
+                delete room.game;
+                room.phase = "lobby";
+                return;
+            }
+    }
+    return invalid;
+}
+
+// Build a fresh view for each seat. Never serialize the room or deck to a client.
+function view(room, id, online) {
+    const { code, phase, host, game } = room;
+    const players = room.players.map((p) => ({ id: p.id, name: p.name, online: online.has(p.id) }));
+    const state = { code, phase, host, players, me: id };
+    if (!game) {
+        return state;
+    }
+    const { left, score, shield, history, round } = game;
+    const guessing = id === round.guesser;
+    Object.assign(state, {
+        left, score, shield, round: round.id, guesser: round.guesser,
+        count: round.count, number: history.length + (phase === "result" || phase === "end" ? 0 : 1),
+    });
+    if (!guessing || phase === "result" || phase === "end") {
+        state.word = round.word;
+    }
+    if (phase === "write") {
+        state.written = round.clues.length;
+        state.sent = round.clues.filter((c) => c.author === id).map((c) => c.word);
+    }
+    if (phase === "review" && !guessing) {
+        state.revision = round.revision;
+        state.clues = round.clues.map(({ id, word, crossed }) => ({ id, word, crossed }));
+    }
+    if (["guess", "judge"].includes(phase)) {
+        state.hints = round.clues.filter((c) => !c.crossed).map((c) => c.word);
+        state.guess = round.guess;
+    }
+    if (phase === "result") {
+        state.result = history.at(-1);
+    }
+    if (phase === "end") {
+        state.history = history;
+    }
+    return state;
+}
+
+export class Room extends DurableObject {
+    constructor(ctx, env) {
+        super(ctx, env);
+        ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    }
+
+    fetch(request) {
+        const [client, socket] = Object.values(new WebSocketPair());
+        this.ctx.acceptWebSocket(socket);
+        socket.serializeAttachment({
+            code: request.headers.get("X-Game-Code"),
+            create: new URL(request.url).pathname === "/new",
+            opened: Date.now(),
+        });
+        return new Response(null, { status: 101, webSocket: client });
+    }
+
+    connections() {
+        const online = new Map();
+        for (const socket of this.ctx.getWebSockets()) {
+            const { id } = socket.deserializeAttachment();
+            if (id && socket.readyState === WebSocket.OPEN) {
+                online.set(id, socket);
+            }
+        }
+        return online;
+    }
+
+    broadcast(room) {
+        const online = this.connections();
+        for (const player of room.players) {
+            const socket = online.get(player.id);
+            if (socket) {
+                socket.send(JSON.stringify({ state: view(room, player.id, online) }));
+            }
+        }
+    }
+
+    join(socket, pending, action, room) {
+        if (Date.now() - pending.opened > 60000) {
+            socket.close(4000, "Verbindungsaufbau abgelaufen.");
+            return;
+        }
+        if (pending.create) {
+            if (room) {
+                socket.close(4000, "Code schon vergeben. Bitte erstelle das Spiel erneut.");
+                return;
+            }
+            room = { code: pending.code, players: [], phase: "lobby" };
+        }
+        if (!room || room.expires <= Date.now()) {
+            socket.close(4000, "Spiel nicht gefunden oder abgelaufen.");
+            return;
+        }
+        let player;
+        if (action.token) {
+            player = room.players.find((p) => p.token === action.token);
+            if (!player) {
+                socket.close(4000, "Dein Platz ist nicht mehr verfügbar.");
+                return;
+            }
+            const previous = this.connections().get(player.id);
+            if (previous) {
+                previous.serializeAttachment({});
+                previous.close(4001, "Du spielst jetzt in einem anderen Tab.");
+            }
+        } else {
+            const name = cleanText(action.name, 18);
+            if (room.phase !== "lobby" || room.players.length >= maxPlayers) {
+                socket.close(4000, "Das Spiel läuft bereits oder ist voll.");
+                return;
+            }
+            if (!name || room.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+                socket.close(4000, "Bitte wähle einen anderen Namen.");
+                return;
+            }
+            player = { id: crypto.randomUUID(), name, token: crypto.randomUUID() };
+            room.players.push(player);
+            room.host ??= player.id;
+        }
+        socket.serializeAttachment({ id: player.id });
+        socket.send(JSON.stringify({ token: player.token, code: room.code, name: player.name }));
+        return room;
+    }
+
+    async webSocketMessage(socket, message) {
+        if (typeof message !== "string" || message.length > 1024) {
+            socket.close(4000, "Ungültige Eingabe.");
+            return;
+        }
+        let action;
+        try {
+            action = JSON.parse(message);
+        } catch (error) {
+            console.warn("Invalid room message", error.message);
+        }
+        if (typeof action?.type !== "string") {
+            socket.close(4000, "Ungültige Nachricht.");
+            return;
+        }
+        const seat = socket.deserializeAttachment();
+        const { id } = seat;
+        const storage = this.ctx.storage;
+        let room = storage.kv.get("room");
+        let error;
+        if (!id && seat.opened && action.type === "join") {
+            room = this.join(socket, seat, action, room);
+            if (!room) {
+                return;
+            }
+        } else if (!room || !room.players.some((p) => p.id === id) || Date.now() >= room.expires) {
+            socket.close(4000, "Dein Spiel ist abgelaufen.");
+            return;
+        } else if (action.type === "claim" && !this.connections().has(room.host)) {
+            room.host = id;
+        } else if (action.type === "leave" || (action.type === "remove" && id === room.host)) {
+            const target = action.type === "leave" ? id : action.target;
+            const removed = this.connections().get(target);
+            removePlayer(room, target);
+            if (removed) {
+                removed.serializeAttachment({});
+                removed.close(4000, id === target ? "" : "Der Host hat dich aus dem Spiel entfernt.");
+            }
+            if (!room.players.length) {
+                await storage.deleteAll();
+                return;
+            }
+        } else if (action.type === "start" && this.connections().size !== room.players.length) {
+            error = "Es sind noch nicht alle verbunden.";
+        } else {
+            error = play(room, id, action);
+        }
+        if (error) {
+            socket.send(JSON.stringify({ error, state: view(room, id, this.connections()) }));
+            return;
+        }
+        const isNew = !room.expires;
+        room.expires = Date.now() + lifetime;
+        storage.kv.put("room", room);
+        this.broadcast(room);
+        if (isNew) {
+            await storage.setAlarm(room.expires);
+        }
+    }
+
+    webSocketClose(socket) {
+        if (socket.readyState === WebSocket.CLOSING) {
+            socket.close(1000);
+        }
+        const room = this.ctx.storage.kv.get("room");
+        if (room && socket.deserializeAttachment().id) {
+            this.broadcast(room);
+        }
+    }
+
+    webSocketError(socket) {
+        socket.close(1011, "Verbindung unterbrochen");
+        const room = this.ctx.storage.kv.get("room");
+        if (room) {
+            this.broadcast(room);
+        }
+    }
+
+    async alarm() {
+        const room = this.ctx.storage.kv.get("room");
+        if (room && room.expires > Date.now()) {
+            await this.ctx.storage.setAlarm(room.expires);
+            return;
+        }
+        for (const socket of this.ctx.getWebSockets()) {
+            socket.close(4000, "Das Spiel ist abgelaufen.");
+        }
+        await this.ctx.storage.deleteAll();
+    }
+}
