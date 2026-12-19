@@ -1,130 +1,213 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="de">
+
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#181c27" media="(prefers-color-scheme: dark)">
-    <title>Cluenique</title>
-    <link rel="icon" href="../icons/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./style.css">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#181c27" media="(prefers-color-scheme: dark)">
+
+	<title>Cluenique</title>
+
+	<meta name="description" content="Cluenique – Das Spiel der einzigartigen Hinweise für 3 bis 8 Personen.">
+	<link rel="canonical" href="https://tehes.github.io/just-one/multiplayer/">
+	<meta name="author" content="Tino Sabetta">
+
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Cluenique">
+	<meta property="og:description" content="Das Spiel der einzigartigen Hinweise für 3 bis 8 Personen.">
+	<meta property="og:url" content="https://tehes.github.io/just-one/multiplayer/">
+
+	<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-    <main>
-        <header>
-            <h1>Clue<span>nique</span></h1>
-            <button id="help" hidden>
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.1"/>
-                </svg>
-                Hilfe
-            </button>
-        </header>
-        <article>
-            <p id="loading">Cluenique wird geladen … <a href="">Erneut laden</a></p>
-            <noscript>Bitte aktiviere JavaScript, um mitzuspielen.</noscript>
-            <section id="home" hidden>
-                <div class="fan">
-                    <span>Sand</span><span>Sand</span><span>Welle</span>
-                </div>
-                <h2>Das Spiel der einzigartigen Hinweise</h2>
-                <p>Für 3 bis 8 Personen</p>
-                <form id="enter">
-                    <label>Dein Name<input id="name" required maxlength="18" autocomplete="nickname" placeholder="Name eingeben"></label>
-                    <label id="codeField" hidden>Spielcode<input id="code" inputmode="numeric" pattern="[0-9]{6}" placeholder="6 Ziffern" autocomplete="off"></label>
-                    <button class="primary" id="submitRoom">Spiel erstellen</button>
-                    <button type="button" class="secondary" id="mode">Spiel beitreten</button>
-                </form>
-                <button id="resume" hidden></button>
-            </section>
-            <div id="game" hidden>
-                <div id="score" hidden></div>
-                <section id="lobby" hidden>
-                    <h2>Spielcode</h2>
-                    <strong id="digits"></strong>
-                    <canvas id="qr" hidden></canvas>
-                    <button class="secondary" id="share">Link teilen</button>
-                    <ul id="seats"></ul>
-                    <p id="waiting"></p>
-                    <button class="primary" id="start" data-action="start">Spiel starten</button>
-                </section>
-                <section id="turn" hidden>
-                    <p class="eyebrow" id="label"></p>
-                    <h2 id="title"></h2>
-                    <p id="info"></p>
-                    <div id="numbers" hidden>
-                        <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button>
-                    </div>
-                    <ol id="choices" hidden></ol>
-                    <div id="hints" hidden></div>
-                    <form id="write" hidden>
-                        <label>Dein Hinweis<input maxlength="32" required autocomplete="off"></label>
-                        <label hidden>Zweiter Hinweis<input maxlength="32" autocomplete="off"></label>
-                        <button class="primary">Abgeben</button>
-                    </form>
-                    <form id="guess" hidden>
-                        <label>Deine Lösung<input maxlength="64" required autocomplete="off"></label>
-                        <button class="primary">Raten</button>
-                        <button class="secondary" type="button" data-action="pass">Passen</button>
-                    </form>
-                    <button class="primary" id="release" data-action="release" hidden></button>
-                    <div id="judge" hidden>
-                        <button class="primary" data-action="hit">Richtig</button>
-                        <button class="secondary" data-action="miss">Falsch</button>
-                    </div>
-                    <button class="primary" id="next" data-action="next" hidden></button>
-                    <ol id="rounds" hidden></ol>
-                    <button class="primary" id="restart" data-action="restart" hidden>Noch mal spielen</button>
-                    <div class="dots" hidden><i></i><i></i><i></i></div>
-                </section>
-            </div>
-        </article>
-        <footer>
-            <button id="team" hidden></button>
-            <span id="credit">
-                made by Tehes
-                <a href="https://github.com/Tehes" target="_blank" rel="noopener">
-                    <img src="../svg/github.svg" width="24" height="24" alt="GitHub">
-                </a>
-                <a href="https://www.threads.net/@tehes83" target="_blank" rel="noopener">
-                    <img src="../svg/threads.svg" width="24" height="24" alt="Threads">
-                </a>
-            </span>
-        </footer>
-    </main>
-    <dialog id="teamDialog">
-        <header><h2>Dein Team</h2><form method="dialog"><button title="Schließen">×</button></form></header>
-        <ul id="members"></ul>
-        <button class="primary" data-action="claim" hidden>Host übernehmen</button>
-        <button class="secondary" data-action="leave">Spiel verlassen</button>
-    </dialog>
-    <dialog id="helpDialog">
-        <header><h2>So spielt ihr</h2><form method="dialog"><button title="Schließen">×</button></form></header>
-        <h3>Zusammen starten</h3>
-        <p>Eine Person erstellt ein Spiel. Die anderen scannen den QR-Code oder geben den Spielcode ein. Sind alle da, startet der Host.</p>
-        <h3>Hinweise schreiben</h3>
-        <p>Wer zuerst rät, entscheidet das Los. Danach geht es in der Reihenfolge der Lobby weiter. Wähle eine Zahl. Nur die anderen sehen das Wort dazu.</p>
-        <p>Schreibt unabhängig voneinander je ein Wort als Hinweis. Zu dritt schreibt ihr je zwei. Vermeidet Übersetzungen und Wörter mit demselben Wortstamm wie der gesuchte Begriff.</p>
-        <h3>Vergleichen und raten</h3>
-        <p>Tippt alle doppelten, ähnlichen oder ungültigen Hinweise an, um sie zu streichen. Ein weiterer Tipp holt sie zurück. Eine Person gibt eure Auswahl für alle frei.</p>
-        <p>Wer rät, hat einen Versuch oder kann passen. Einigt euch, ob die Lösung zählt. Eine Person bestätigt das Ergebnis für das Team.</p>
-        <h3>13 Karten für euer Team</h3>
-        <p>Jeder Treffer bringt einen Punkt. Passen und komplett gestrichene Hinweise kosten nur die aktuelle Karte. Bei einem Fehler verliert ihr zusätzlich die nächste Karte oder bei der letzten Karte einen Punkt.</p>
-        <p>Drei Treffer in Folge bringen euch einen Schutz. Er verhindert beim nächsten Fehler den zusätzlichen Verlust. Ihr könnt einen Schutz auf Vorrat haben.</p>
-        <h3>Verbindung verloren?</h3>
-        <p>Öffne das Spiel im selben Browser wieder. Unter „Team“ könnt ihr die Rolle eines getrennten Hosts übernehmen. Nach sechs Stunden ohne Aktion verfällt der Raum.</p>
-    </dialog>
-    <template id="player">
-        <li><span class="avatar"></span><b></b><small></small><button title="Entfernen" hidden>×</button></li>
-    </template>
-    <template id="choice">
-        <li><span class="avatar"></span><b></b></li>
-    </template>
-    <div id="message" hidden></div>
-    <script type="module" src="./app.js?v=5"></script>
+	<main>
+		<header>
+			<h1>Clue<span>nique</span></h1>
+			<button id="help" hidden>
+				<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					stroke-width="2.1" stroke-linecap="round">
+					<circle cx="12" cy="12" r="10" />
+					<path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.1" />
+				</svg>
+				Hilfe
+			</button>
+		</header>
+		<article>
+			<p id="loading">Cluenique wird geladen … <a href="">Erneut laden</a></p>
+			<noscript>Bitte aktiviere JavaScript, um mitzuspielen.</noscript>
+
+			<section id="home" hidden>
+				<div class="fan">
+					<span>Sand</span>
+					<span>Sand</span>
+					<span>Welle</span>
+				</div>
+				<h2>Das Spiel der einzigartigen Hinweise</h2>
+				<p>Für 3 bis 8 Personen</p>
+				<form id="enter">
+					<label>
+						Dein Name
+						<input id="name" required maxlength="18" autocomplete="nickname"
+							placeholder="Name eingeben">
+					</label>
+					<label id="codeField" hidden>
+						Spielcode
+						<input id="code" inputmode="numeric" pattern="[0-9]{6}"
+							placeholder="6 Ziffern" autocomplete="off">
+					</label>
+					<button id="submitRoom" class="primary">Spiel erstellen</button>
+					<button type="button" class="secondary" id="mode">Spiel beitreten</button>
+				</form>
+				<button id="resume" hidden></button>
+			</section>
+
+			<div id="game" hidden>
+				<div id="score" hidden></div>
+				<section id="lobby" hidden>
+					<h2>Spielcode</h2>
+					<strong id="digits"></strong>
+					<canvas id="qr" hidden></canvas>
+					<button id="share" class="secondary">Link teilen</button>
+					<ul id="seats"></ul>
+					<p id="waiting"></p>
+					<button id="start" class="primary" data-action="start">Spiel starten</button>
+				</section>
+
+				<section id="turn" hidden>
+					<p id="label" class="eyebrow"></p>
+					<h2 id="title"></h2>
+					<p id="info"></p>
+					<div id="numbers" hidden>
+						<button>1</button>
+						<button>2</button>
+						<button>3</button>
+						<button>4</button>
+						<button>5</button>
+					</div>
+					<ol id="choices" hidden></ol>
+					<div id="hints" hidden></div>
+					<form id="write" hidden>
+						<label>
+							Dein Hinweis
+							<input maxlength="32" required autocomplete="off">
+						</label>
+						<label hidden>
+							Zweiter Hinweis
+							<input maxlength="32" autocomplete="off">
+						</label>
+						<button class="primary">Abgeben</button>
+					</form>
+					<form id="guess" hidden>
+						<label>
+							Deine Lösung
+							<input maxlength="64" required autocomplete="off">
+						</label>
+						<button class="primary">Raten</button>
+						<button class="secondary" type="button" data-action="pass">Passen</button>
+					</form>
+					<button id="release" class="primary" data-action="release" hidden></button>
+					<div id="judge" hidden>
+						<button class="primary" data-action="hit">Richtig</button>
+						<button class="secondary" data-action="miss">Falsch</button>
+					</div>
+					<button id="next" class="primary" data-action="next" hidden></button>
+					<ol id="rounds" hidden></ol>
+					<button id="restart" class="primary" data-action="restart" hidden>
+						Noch mal spielen
+					</button>
+					<div class="dots" hidden><i></i><i></i><i></i></div>
+				</section>
+			</div>
+		</article>
+		<footer>
+			<button id="team" hidden></button>
+			<span id="credit">
+				made by Tehes
+				<a href="https://github.com/Tehes" target="_blank" rel="noopener">
+					<img src="../svg/github.svg" width="24" height="24" alt="GitHub">
+				</a>
+				<a href="https://www.threads.net/@tehes83" target="_blank" rel="noopener">
+					<img src="../svg/threads.svg" width="24" height="24" alt="Threads">
+				</a>
+			</span>
+		</footer>
+	</main>
+
+	<dialog id="teamDialog">
+		<header>
+			<h2>Dein Team</h2>
+			<form method="dialog">
+				<button type="submit" title="Schließen">×</button>
+			</form>
+		</header>
+		<ul id="members"></ul>
+		<button class="primary" data-action="claim" hidden>Host übernehmen</button>
+		<button class="secondary" data-action="leave">Spiel verlassen</button>
+	</dialog>
+
+	<dialog id="helpDialog">
+		<header>
+			<h2>So spielt ihr</h2>
+			<form method="dialog">
+				<button type="submit" title="Schließen">×</button>
+			</form>
+		</header>
+		<h3>Zusammen starten</h3>
+		<p>Eine Person erstellt ein Spiel. Die anderen scannen den QR-Code oder geben den Spielcode ein.
+			Sind alle da, startet der Host.</p>
+		<h3>Hinweise schreiben</h3>
+		<p>Wer zuerst rät, entscheidet das Los. Danach geht es in der Reihenfolge der Lobby weiter.
+			Wähle eine Zahl. Nur die anderen sehen das Wort dazu.</p>
+		<p>Schreibt unabhängig voneinander je ein Wort als Hinweis. Zu dritt schreibt ihr je zwei.
+			Vermeidet Übersetzungen und Wörter mit demselben Wortstamm wie der gesuchte Begriff.</p>
+		<h3>Vergleichen und raten</h3>
+		<p>Tippt alle doppelten, ähnlichen oder ungültigen Hinweise an, um sie zu streichen. Ein
+			weiterer Tipp holt sie zurück. Eine Person gibt eure Auswahl für alle frei.</p>
+		<p>Wer rät, hat einen Versuch oder kann passen. Einigt euch, ob die Lösung zählt. Eine Person
+			bestätigt das Ergebnis für das Team.</p>
+		<h3>13 Karten für euer Team</h3>
+		<p>Jeder Treffer bringt einen Punkt. Passen und komplett gestrichene Hinweise kosten nur die
+			aktuelle Karte. Bei einem Fehler verliert ihr zusätzlich die nächste Karte oder bei der
+			letzten Karte einen Punkt.</p>
+		<p>Drei Treffer in Folge bringen euch einen Schutz. Er verhindert beim nächsten Fehler den
+			zusätzlichen Verlust. Ihr könnt einen Schutz auf Vorrat haben.</p>
+		<h3>Verbindung verloren?</h3>
+		<p>Öffne das Spiel im selben Browser wieder. Unter „Team“ könnt ihr die Rolle eines getrennten
+			Hosts übernehmen. Nach sechs Stunden ohne Aktion verfällt der Raum.</p>
+	</dialog>
+
+	<template id="player">
+		<li>
+			<span class="avatar"></span>
+			<b></b>
+			<small></small>
+			<button title="Entfernen" hidden>×</button>
+		</li>
+	</template>
+
+	<template id="choice">
+		<li>
+			<span class="avatar"></span>
+			<b></b>
+		</li>
+	</template>
+
+	<template id="round">
+		<li>
+			<b></b>
+			<span></span>
+		</li>
+	</template>
+
+	<div id="message" hidden></div>
+
+	<script type="module" src="./js/app.js"></script>
 </body>
+
 </html>

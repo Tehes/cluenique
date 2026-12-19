@@ -15,7 +15,7 @@ sh api/deploy.sh
 
 The script stages the two ES modules unchanged in a temporary directory for
 `cf deploy --prebuilt`. Redeploy after editing `api/main.js`, the Worker config
-or `js/words.js`. The client connects to the address in `multiplayer/app.js`.
+or `js/words.js`. The client connects to the address in `multiplayer/js/app.js`.
 The Worker accepts the GitHub Pages origin and local development on port 5500.
 
 Each room has a SQLite-backed Durable Object. The code is a public invitation,
