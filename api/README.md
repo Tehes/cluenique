@@ -6,7 +6,42 @@ The Worker and the card mode share `data/words.json`.
 
 ## Deploy
 
-From the repository root, use a signed-in Cloudflare CLI with the intended account.
+Cloudflare Workers Builds automatically deploys the `cluenique` Worker when a push
+to `master` changes at least one of these files:
+
+- `api/main.js`
+- `api/worker.config.json`
+- `api/deploy.sh`
+- `data/words.json`
+
+Frontend-only and documentation-only pushes skip the Worker build. Preview builds
+are disabled. Cloudflare stores the branch, file filters and deploy command in the
+Worker's **Settings → Builds**. It runs the following command from the repository
+root without a separate build step.
+
+```sh
+npx --yes --package=cf@1.2.0 -- sh api/deploy.sh
+```
+
+The script stages the Worker and the shared word list in a temporary directory
+for `cf deploy --prebuilt`. The Worker gets its own copy of the word list at
+deploy time. Card mode loads the file from GitHub Pages.
+
+### Release the backend first
+
+GitHub Pages and Cloudflare deploy independently. If a frontend change depends
+on new backend behavior, use two separate pushes to `master`.
+
+1. Push the backend commit first. Keep it compatible with the current frontend.
+2. Check that the Cloudflare build for that commit succeeded and test the live
+   Worker. The local frontend on port 5500 also connects to the live Worker.
+3. Push the frontend commit and run the [smoke test](#smoke-test).
+
+### Manual deployment
+
+For a manual deployment, run these commands from the repository root with the
+Cloudflare CLI signed in. Verify the account and review the dry run before the
+last command, which publishes the local files, including any uncommitted changes.
 
 ```sh
 cf auth whoami
@@ -14,9 +49,9 @@ sh api/deploy.sh --dry-run
 sh api/deploy.sh
 ```
 
-The script stages the Worker and the JSON word list in a temporary directory for
-`cf deploy --prebuilt`. Redeploy after editing `api/main.js`, the Worker config
-or `data/words.json`. The client connects to the address in `js/multiplayer.js`.
+## Game rooms
+
+The client connects to the address in `js/multiplayer.js`.
 The Worker accepts the GitHub Pages origin and local development on port 5500.
 
 Each room has a SQLite-backed Durable Object. The code is a public invitation,
