@@ -9,6 +9,7 @@ Variables
 ---------------------------------------------------------------------------------------------------*/
 const origins = new Set(["https://tehes.github.io", "http://127.0.0.1:5500", "http://localhost:5500"]);
 const lifetime = 6 * 60 * 60 * 1000;
+const maxCodeAttempts = 5;
 const maxPlayers = 8;
 const deckSize = 13;
 // The prebuilt Worker imports the JSON file as a text module.
@@ -18,7 +19,7 @@ const wordList = JSON.parse(wordsJson);
 Request routing
 ---------------------------------------------------------------------------------------------------*/
 export default {
-    fetch(request, env) {
+    async fetch(request, env) {
         const path = new URL(request.url).pathname;
         if (!origins.has(request.headers.get("Origin"))) {
             return new Response(null, { status: 403 });
@@ -26,12 +27,19 @@ export default {
         if (request.headers.get("Upgrade") !== "websocket" || !/^\/(new|\d{6})$/.test(path)) {
             return new Response(null, { status: 400 });
         }
-        const code = path === "/new"
-            ? String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000)
-            : path.slice(1);
+        const create = path === "/new";
         const headers = new Headers(request.headers);
-        headers.set("X-Game-Code", code);
-        return env.ROOMS.getByName(code).fetch(new Request(request, { headers }));
+        for (let attempt = 0; attempt < maxCodeAttempts; attempt++) {
+            const code = create
+                ? String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000)
+                : path.slice(1);
+            headers.set("X-Game-Code", code);
+            const response = await env.ROOMS.getByName(code).fetch(new Request(request, { headers }));
+            if (!create || response.status !== 409) {
+                return response;
+            }
+        }
+        return new Response(null, { status: 503 });
     },
 };
 
@@ -313,11 +321,16 @@ export class Room extends DurableObject {
     }
 
     fetch(request) {
+        const create = new URL(request.url).pathname === "/new";
+        // A pending host already holds the code before the first join saves the room.
+        if (create && (this.ctx.storage.kv.get("room") || this.ctx.getWebSockets().length > 0)) {
+            return new Response(null, { status: 409 });
+        }
         const [client, socket] = Object.values(new WebSocketPair());
         this.ctx.acceptWebSocket(socket);
         socket.serializeAttachment({
             code: request.headers.get("X-Game-Code"),
-            create: new URL(request.url).pathname === "/new",
+            create,
             opened: Date.now(),
         });
         return new Response(null, { status: 101, webSocket: client });
