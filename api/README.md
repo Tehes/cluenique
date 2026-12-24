@@ -70,5 +70,9 @@ players remaining returns the group to the lobby during play.
    crossing out all clues. Three consecutive hits grant one shield.
 4. Close the host tab, claim the host role from the team menu and reconnect.
    Finish the game and start another one from the results.
-5. From the home page, select “Nur Spielkarten anzeigen” without entering a name.
+5. In a three-player game, join from a fourth browser while clues are being
+   written. Check that the newcomer sees only the waiting screen and that the
+   current round still needs four clues. On the next card, all three helpers
+   write one clue each. Both original helpers guess before the newcomer.
+6. From the home page, select “Nur Spielkarten anzeigen” without entering a name.
    Check help and “Neue Karte”, then tap the logo to return home.

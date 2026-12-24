@@ -90,9 +90,13 @@ function beginRound(room, player) {
     };
 }
 
+function activeCount(room) {
+    return room.players.length - (room.game.round.waiting?.length ?? 0);
+}
+
 function checkClues(room) {
     const round = room.game.round;
-    if (round.clues.length === (room.players.length - 1) * round.count) {
+    if (round.clues.length === (activeCount(room) - 1) * round.count) {
         room.phase = "review";
     }
 }
@@ -125,6 +129,9 @@ function finishRound(room, outcome) {
         }
     }
     game.history.push(entry);
+    if (!game.left) {
+        delete round.waiting;
+    }
     room.phase = "result";
 }
 
@@ -135,7 +142,8 @@ function removePlayer(room, target) {
     }
     room.players.splice(index, 1);
     if (room.host === target) {
-        room.host = room.players[0]?.id;
+        const active = room.players.find((p) => !room.game?.round.waiting?.includes(p.id));
+        room.host = (active ?? room.players[0])?.id;
     }
     if (room.phase === "lobby" || room.phase === "end") {
         return;
@@ -145,14 +153,22 @@ function removePlayer(room, target) {
     if (room.players.length < 3 && !(room.phase === "result" && !game.left)) {
         room.phase = "lobby";
         delete room.game;
+    } else if (round.waiting?.includes(target)) {
+        round.waiting = round.waiting.filter((id) => id !== target);
     } else if (room.phase === "result") {
         if (round.guesser === target) {
-            round.guesser = room.players.at(index - 1)?.id;
+            // Keep the next guesser first and leave the tail open for more arrivals.
+            room.players = [...room.players.slice(index), ...room.players.slice(0, index)];
+            delete round.guesser;
         }
-    } else if (round.guesser === target) {
-        // The replacement already saw all five words, even before the pick.
+        if (!activeCount(room)) {
+            delete round.waiting;
+        }
+    } else if (round.guesser === target || activeCount(room) < 3) {
+        // Start a fresh card if a replacement is needed. Helpers already saw this card.
+        const guesser = room.players.find((p) => p.id === round.guesser);
         game.deck.splice((game.left - 1) * 5, 5);
-        beginRound(room, room.players[index % room.players.length]);
+        beginRound(room, guesser ?? room.players[index % room.players.length]);
     } else if (room.phase === "write" || room.phase === "review") {
         round.clues = round.clues.filter((clue) => clue.author !== target);
         round.revision++;
@@ -273,12 +289,18 @@ Player view
 // Build a fresh view for each seat. Never serialize the room or deck to a client.
 function view(room, id, online) {
     const { code, phase, host, game } = room;
-    const players = room.players.map((p) => ({ id: p.id, name: p.name, online: online.has(p.id) }));
+    const players = room.players.map((p) => ({
+        id: p.id, name: p.name, online: online.has(p.id), waiting: game?.round.waiting?.includes(p.id),
+    }));
     const state = { code, phase, host, players, me: id };
     if (!game) {
         return state;
     }
     const { left, score, shield, history, round } = game;
+    if (round.waiting?.includes(id)) {
+        const lastCard = left === 1 && phase !== "result";
+        return { ...state, phase: "waiting", left, score, shield, lastCard };
+    }
     const guessing = id === round.guesser;
     Object.assign(state, {
         left, score, shield, round: round.id, guesser: round.guesser,
@@ -392,8 +414,8 @@ export class Room extends DurableObject {
             }
         } else {
             const name = cleanText(action.name, 18);
-            if (room.phase !== "lobby" || room.players.length >= maxPlayers) {
-                socket.close(4000, "Das Spiel läuft bereits oder ist voll.");
+            if (room.players.length >= maxPlayers) {
+                socket.close(4000, "Das Spiel ist voll.");
                 return;
             }
             if (!name || room.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
@@ -401,7 +423,16 @@ export class Room extends DurableObject {
                 return;
             }
             player = { id: crypto.randomUUID(), name, token: crypto.randomUUID() };
-            room.players.push(player);
+            if (room.game?.left) {
+                const round = room.game.round;
+                round.waiting ??= [];
+                round.waiting.push(player.id);
+                // Insert just before the current guesser so everyone else gets a turn first.
+                const index = room.players.findIndex((p) => p.id === round.guesser);
+                room.players.splice(index < 0 ? room.players.length : index, 0, player);
+            } else {
+                room.players.push(player);
+            }
             room.host ??= player.id;
         }
         socket.serializeAttachment({ id: player.id });
@@ -437,8 +468,6 @@ export class Room extends DurableObject {
         } else if (!room || !room.players.some((p) => p.id === id) || Date.now() >= room.expires) {
             socket.close(4000, "Dein Spiel ist abgelaufen.");
             return;
-        } else if (action.type === "claim" && !this.connections().has(room.host)) {
-            room.host = id;
         } else if (action.type === "leave" || (action.type === "remove" && id === room.host)) {
             const target = action.type === "leave" ? id : action.target;
             const removed = this.connections().get(target);
@@ -451,6 +480,10 @@ export class Room extends DurableObject {
                 await storage.deleteAll();
                 return;
             }
+        } else if (room.game?.round.waiting?.includes(id)) {
+            error = "Du spielst ab der nächsten Karte mit.";
+        } else if (action.type === "claim" && !this.connections().has(room.host)) {
+            room.host = id;
         } else if (action.type === "start" && this.connections().size !== room.players.length) {
             error = "Es sind noch nicht alle verbunden.";
         } else {
