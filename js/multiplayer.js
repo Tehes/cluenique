@@ -323,8 +323,8 @@ function render(next) {
 	turnSection.hidden = scoreDisplay.hidden = lobby;
 
 	const offline = state.players.filter((p) => !p.online);
-	const status = offline.length ? `${offline.length} offline` : state.code;
-	teamButton.textContent = `Team (${state.players.length}) · ${status}  ›`;
+	const status = offline.length ? ` · ${offline.length} offline` : "";
+	teamButton.textContent = `Team (${state.players.length}) · ${state.code}${status}  ›`;
 	renderTeam(memberList);
 	claimButton.hidden = !offline.some((p) => p.id === state.host);
 
