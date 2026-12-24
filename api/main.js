@@ -10,7 +10,7 @@ Variables
 const origins = new Set(["https://tehes.github.io", "http://127.0.0.1:5500", "http://localhost:5500"]);
 const lifetime = 6 * 60 * 60 * 1000;
 const maxCodeAttempts = 5;
-const maxPlayers = 8;
+const maxPlayers = 12;
 const deckSize = 13;
 // The prebuilt Worker imports the JSON file as a text module.
 const wordList = JSON.parse(wordsJson);
