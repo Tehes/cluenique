@@ -326,7 +326,7 @@ function render(next) {
 	const status = offline.length ? ` · ${offline.length} offline` : "";
 	teamButton.textContent = `Team (${state.players.length}) · ${state.code}${status}  ›`;
 	renderTeam(memberList);
-	claimButton.hidden = !offline.some((p) => p.id === state.host);
+	claimButton.hidden = state.phase === "waiting" || !offline.some((p) => p.id === state.host);
 
 	if (lobby) {
 		renderLobby(changed, offline.length);
@@ -347,6 +347,7 @@ function renderTeam(list) {
 		item.querySelector("b").textContent = player.name + (me ? " (du)" : "");
 		item.querySelector("small").textContent = [
 			player.id === state.host ? "Host" : "",
+			player.waiting ? "Wartet" : "",
 			!player.online ? "Offline" : "",
 		].filter(Boolean).join(" · ");
 		if (list === memberList && state.host === state.me && !me) {
@@ -435,6 +436,13 @@ function renderTurn(changed) {
 	}
 
 	switch (state.phase) {
+		case "waiting":
+			if (state.lastCard) {
+				showWaiting("Letzte Karte", "Du bist bei der nächsten Partie dabei.");
+			} else {
+				showWaiting("Du bist im Team", "Du spielst ab der nächsten Karte mit.");
+			}
+			break;
 		case "pick":
 			if (guessing) {
 				setHeading(
@@ -448,7 +456,7 @@ function renderTurn(changed) {
 			}
 			break;
 		case "write": {
-			const total = (state.players.length - 1) * state.count;
+			const total = (state.players.filter((p) => !p.waiting).length - 1) * state.count;
 			const progress = `${state.written} von ${total} Hinweisen abgegeben`;
 			if (guessing) {
 				showWaiting("Du rätst", "Dein Team schreibt", progress);
