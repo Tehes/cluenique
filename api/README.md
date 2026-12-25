@@ -64,10 +64,12 @@ players remaining returns the group to the lobby during play.
 
 1. Open the home page in three separate browser profiles. Create a room, join
    by link and by code, then start from the host.
-2. Pick a number. Submit two clues per helper. Cross out a pair, reload the
-   guesser's page, release and verify that only the remaining clues appear.
-3. Judge a free-form answer, check the score and rotation. Try passing and
-   crossing out all clues. Three consecutive hits grant one shield.
+2. Pick a number. Submit two clues per helper. Have both helpers cross out clues.
+   Reload the guesser's page, release and verify that only the remaining clues appear.
+3. Check that only the host can release, judge and advance. When the host guesses,
+   verify that only the next connected helper has these controls, even after a
+   disconnect or reconnect. Try passing and crossing out all clues. Check the
+   score and rotation. Three consecutive hits grant one shield.
 4. Close the host tab, claim the host role from the team menu and reconnect.
    Finish the game and start another one from the results.
 5. In a three-player game, join from a fourth browser while clues are being

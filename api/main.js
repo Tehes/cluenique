@@ -94,6 +94,24 @@ function activeCount(room) {
     return room.players.length - (room.game.round.waiting?.length ?? 0);
 }
 
+function roundLeader(room, online) {
+    const round = room.game.round;
+    if (room.host !== round.guesser) {
+        return room.host;
+    }
+    // Keep the host role intact while the next connected clue giver runs this round.
+    const players = room.players.filter((p) => !round.waiting?.includes(p.id));
+    const index = players.findIndex((p) => p.id === room.host);
+    for (let offset = 1; offset < players.length; offset++) {
+        const player = players[(index + offset) % players.length];
+        if (online.has(player.id)) {
+            return player.id;
+        }
+    }
+    // With no connected helpers, keep the first one assigned until someone returns.
+    return players[(index + 1) % players.length].id;
+}
+
 function checkClues(room) {
     const round = room.game.round;
     if (round.clues.length === (activeCount(room) - 1) * round.count) {
@@ -179,13 +197,17 @@ function removePlayer(room, target) {
 /* --------------------------------------------------------------------------------------------------
 Player actions
 ---------------------------------------------------------------------------------------------------*/
-function play(room, id, action) {
+function play(room, id, action, online) {
     const game = room.game;
     const round = game?.round;
     const guessing = round?.guesser === id;
     const invalid = "Die Ansicht hat sich geändert. Bitte versuche es erneut.";
     if (action.phase !== room.phase || action.round !== round?.id) {
         return invalid;
+    }
+    const restricted = ["release", "hit", "miss", "next"].includes(action.type);
+    if (restricted && round && id !== roundLeader(room, online)) {
+        return "Nur die Spielleitung kann diese Aktion ausführen.";
     }
     switch (room.phase) {
         case "lobby":
@@ -306,6 +328,9 @@ function view(room, id, online) {
         left, score, shield, round: round.id, guesser: round.guesser,
         count: round.count, number: history.length + (phase === "result" || phase === "end" ? 0 : 1),
     });
+    if (["review", "judge", "result"].includes(phase)) {
+        state.leader = roundLeader(room, online);
+    }
     if (phase === "pick" && !guessing) {
         state.choices = currentCard(game);
     } else if (!guessing || phase === "result" || phase === "end") {
@@ -487,7 +512,7 @@ export class Room extends DurableObject {
         } else if (action.type === "start" && this.connections().size !== room.players.length) {
             error = "Es sind noch nicht alle verbunden.";
         } else {
-            error = play(room, id, action);
+            error = play(room, id, action, this.connections());
         }
         if (error) {
             socket.send(JSON.stringify({ error, state: view(room, id, this.connections()) }));
