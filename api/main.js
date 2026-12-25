@@ -114,9 +114,20 @@ function roundLeader(room, online) {
 
 function checkClues(room) {
     const round = room.game.round;
-    if (round.clues.length === (activeCount(room) - 1) * round.count) {
-        room.phase = "review";
+    if (round.clues.length !== (activeCount(room) - 1) * round.count) {
+        return;
     }
+    // If a helper leaves during review, only reconsider automatic marks.
+    for (const clue of round.clues) {
+        if (room.phase === "write" || clue.autoCrossed) {
+            const word = clue.word.toLowerCase();
+            clue.crossed = round.clues.some((other) =>
+                other !== clue && other.word.toLowerCase() === word
+            );
+            clue.autoCrossed = clue.crossed;
+        }
+    }
+    room.phase = "review";
 }
 
 function finishRound(room, outcome) {
@@ -250,6 +261,7 @@ function play(room, id, action, online) {
                     return invalid;
                 }
                 clue.crossed = action.crossed;
+                clue.autoCrossed = false;
                 round.revision++;
                 return;
             }

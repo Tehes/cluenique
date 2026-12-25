@@ -64,8 +64,10 @@ players remaining returns the group to the lobby during play.
 
 1. Open the home page in three separate browser profiles. Create a room, join
    by link and by code, then start from the host.
-2. Pick a number. Submit two clues per helper. Have both helpers cross out clues.
-   Reload the guesser's page, release and verify that only the remaining clues appear.
+2. Pick a number. Submit “Baum” and “Ast” from one helper and “baum” and “Blatt”
+   from the other. Both copies of “Baum” should start crossed out. Restore one
+   and cross it out again. Reload the guesser's page, release and verify that
+   only “Ast” and “Blatt” appear.
 3. Check that only the host can release, judge and advance. When the host guesses,
    verify that only the next connected helper has these controls, even after a
    disconnect or reconnect. Try passing and crossing out all clues. Check the
