@@ -286,7 +286,11 @@ function play(room, id, action, online) {
                     return "Gib deine Lösung ein oder passe.";
                 }
                 round.guess = guess;
-                room.phase = "judge";
+                if (guess.toLowerCase() === round.word.toLowerCase()) {
+                    finishRound(room, "hit");
+                } else {
+                    room.phase = "judge";
+                }
                 return;
             }
             break;

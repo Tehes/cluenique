@@ -68,7 +68,10 @@ players remaining returns the group to the lobby during play.
    from the other. Both copies of “Baum” should start crossed out. Restore one
    and cross it out again. Reload the guesser's page, release and verify that
    only “Ast” and “Blatt” appear.
-3. Check that only the host can release, judge and advance. When the host guesses,
+3. Enter the secret word in lowercase. Verify that the result appears immediately
+   and the score increases by one. On the next card, enter a typo and check that
+   the team can still accept or reject it.
+   Check that only the host can release, judge and advance. When the host guesses,
    verify that only the next connected helper has these controls, even after a
    disconnect or reconnect. Try passing and crossing out all clues. Check the
    score and rotation. Three consecutive hits grant one shield.
