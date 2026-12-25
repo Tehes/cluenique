@@ -23,7 +23,8 @@ Gather at least three players. Each round works the same way in both modes.
 3. Keep the clues hidden from the guesser while you compare them. Cross out every copy
    of a repeated clue, along with any clues that are too similar or invalid.
 4. Show the guesser the remaining clues. They get one guess. If no clues remain, skip the word.
-5. Decide together whether the answer counts. The next player guesses in the next round.
+5. If the answer differs from the secret word, decide together whether it counts.
+   The next player guesses in the next round.
 
 ### Example
 
@@ -52,8 +53,9 @@ Each clue giver writes one clue, or two if there are only three players in the g
 Tap “Abgeben” to submit. Once everyone has submitted, the game crosses out all
 copies of identical words, ignoring capitalization. Tap any clue to cross it out
 or restore it. Once the team agrees, the host taps “Freigeben” to reveal
-the remaining clues. The host records the team's decision with “Richtig” or “Falsch”
-and starts the next round. When the host guesses, the next connected clue giver
+the remaining clues. Exact guesses score automatically, regardless of capitalization.
+For other guesses, the host records the team's decision with “Richtig” or “Falsch”.
+The host starts the next round. When the host guesses, the next connected clue giver
 in turn order handles these actions for that round.
 
 #### Scoring and shields
