@@ -483,7 +483,8 @@ function renderTurn(changed) {
 				setHeading(
 					"Hinweise prüfen",
 					state.word,
-					"Streicht doppelte und ungültige Hinweise durch Antippen. " +
+					"Gleiche Wörter streicht Cluenique automatisch. " +
+						"Tippt zum Streichen oder Zurückholen auf einen Hinweis. " +
 						"Einigt euch vor der Freigabe.",
 				);
 				renderHints(state.clues, true);
