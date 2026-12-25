@@ -50,8 +50,10 @@ and go to the back of the guessing order.
 
 Each clue giver writes one clue, or two if there are only three players in the game.
 Tap “Abgeben” to submit. Once everyone has submitted, tap a clue to cross it out or tap
-it again to restore it. One clue giver taps “Freigeben” to reveal the remaining clues.
-After the guess, a clue giver selects “Richtig” or “Falsch”.
+it again to restore it. Once the team agrees, the host taps “Freigeben” to reveal
+the remaining clues. The host records the team's decision with “Richtig” or “Falsch”
+and starts the next round. When the host guesses, the next connected clue giver
+in turn order handles these actions for that round.
 
 #### Scoring and shields
 

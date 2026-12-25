@@ -53,6 +53,7 @@ const answerInput = guessForm.querySelector("input");
 const releaseButton = document.querySelector("#release");
 const judgeButtons = document.querySelector("#judge");
 const nextButton = document.querySelector("#next");
+const leaderInfo = document.querySelector("#leaderInfo");
 const roundList = document.querySelector("#rounds");
 const restartButton = document.querySelector("#restart");
 const dots = document.querySelector(".dots");
@@ -74,6 +75,7 @@ const turnControls = [
 	releaseButton,
 	judgeButtons,
 	nextButton,
+	leaderInfo,
 	restartButton,
 	roundList,
 	dots,
@@ -419,6 +421,7 @@ function renderHints(items, editable = false) {
 
 function renderTurn(changed) {
 	const guessing = state.me === state.guesser;
+	const leading = state.me === state.leader;
 	const name = state.players.find((p) => p.id === state.guesser)?.name;
 	const cards = `${state.left} ${state.left === 1 ? "Karte" : "Karten"}`;
 	const points = `${state.score} ${state.score === 1 ? "Punkt" : "Punkte"}`;
@@ -484,7 +487,7 @@ function renderTurn(changed) {
 						"Einigt euch vor der Freigabe.",
 				);
 				renderHints(state.clues, true);
-				releaseButton.hidden = false;
+				releaseButton.hidden = !leading;
 				releaseButton.textContent = state.clues.every((clue) => clue.crossed)
 					? "Ohne Hinweise weiter"
 					: "Freigeben";
@@ -500,14 +503,14 @@ function renderTurn(changed) {
 			break;
 		case "judge":
 			if (guessing) {
-				showWaiting("Deine Lösung", state.guess, "Dein Team entscheidet …");
+				showWaiting("Deine Lösung", state.guess);
 			} else {
 				setHeading(
 					`${name} tippt auf`,
 					state.guess,
 					`Gesucht war „${state.word}“. Zählt das für euch?`,
 				);
-				judgeButtons.hidden = false;
+				judgeButtons.hidden = !leading;
 			}
 			break;
 		case "result":
@@ -516,6 +519,24 @@ function renderTurn(changed) {
 		case "end":
 			renderSummary();
 			break;
+	}
+
+	if (state.leader && !leading) {
+		const leader = state.players.find((p) => p.id === state.leader);
+		leaderInfo.hidden = false;
+		if (!leader.online) {
+			leaderInfo.textContent = leader.id === state.host
+				? `${leader.name} ist offline. Unter „Team“ könnt ihr die Hostrolle übernehmen.`
+				: "Warte, bis wieder jemand aus deinem Team online ist.";
+		} else if (state.phase === "review") {
+			leaderInfo.textContent = `${leader.name} gibt die Hinweise frei.`;
+		} else if (state.phase === "judge") {
+			leaderInfo.textContent = `${leader.name} bestätigt, ob die Lösung zählt.`;
+		} else {
+			leaderInfo.textContent = state.left
+				? `${leader.name} startet die nächste Runde.`
+				: `${leader.name} zeigt das Ergebnis.`;
+		}
 	}
 }
 
@@ -535,7 +556,7 @@ function renderResult() {
 	const tip = result.guess ? `Tipp: ${result.guess} · ` : "";
 	setHeading(OUTCOMES[result.outcome], result.word, tip + note);
 	renderHints(state.clues);
-	nextButton.hidden = false;
+	nextButton.hidden = state.me !== state.leader;
 	nextButton.textContent = state.left ? "Nächste Runde" : "Zum Ergebnis";
 }
 
