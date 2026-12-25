@@ -42,7 +42,7 @@ are also out.
 
 ### Multiplayer
 
-Each of the 3 to 8 players uses their own device. Enter your name and create a room.
+Each of the 3 to 12 players uses their own device. Enter your name and create a room.
 The others join using a link, QR code or six-digit code. The host starts the game.
 The app picks the first guesser at random, then follows the lobby order.
 If a seat is free, you can join mid-game. You start playing on the next card
